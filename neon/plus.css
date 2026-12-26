@@ -235,3 +235,11 @@ body[data-practice="1"] #best{color:#ffd65e;letter-spacing:.08em;text-transform:
 .terms p b{color:#f4f7ff}
 #subm .terms{width:100%;margin:2px 0 6px}
 @media(max-height:640px) and (orientation:landscape){.terms{margin-top:5px}.terms summary{min-height:34px;padding:7px 12px}}
+
+/* Landing screen: warmer than the other versions (a gold and violet wash) plus a Global Challenge badge */
+#title::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(155deg,#ffb54742,transparent 46%),radial-gradient(ellipse at 82% 18%,#b45cff3d,transparent 56%);mix-blend-mode:screen}
+#gcbadge{display:inline-flex;align-items:center;gap:9px;margin:0 0 14px;padding:8px 15px 8px 12px;border:1px solid #ffd65e;border-radius:99px;background:#2b1a06d9;box-shadow:0 0 18px #ffd65e55;color:#ffd65e;font:700 12px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase}
+#gcbadge i{font-style:normal;font-size:14px}
+#title #go{background:linear-gradient(180deg,#ffe58a,#ffb347);color:#2a1604;box-shadow:0 0 22px #ffb34766}
+#title #go svg{color:#2a1604}
+@media(max-height:640px) and (orientation:landscape){#gcbadge{margin-bottom:6px;padding:5px 12px 5px 9px;font-size:10px}}

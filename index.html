@@ -2528,6 +2528,8 @@ const BOARD=(()=>{
  const tb=el('button',{type:'button',id:'board'},'Leaderboard<span>top 100</span>');$('go').insertAdjacentElement('afterend',tb);
  tb.addEventListener('click',e=>{e.stopPropagation();au();if(state==='title')show_(tb)});
  $('tstats').insertAdjacentHTML('afterend',TERMS('terms1'));
+ // badge that tells this edition apart from the other versions of the game
+ $('title').querySelector('.card').insertAdjacentHTML('afterbegin','<div id="gcbadge" aria-label="Global Challenge edition"><i aria-hidden="true">★</i> Global Challenge</div>');
  for(const t of['pointerdown','click','keydown'])$('terms1').addEventListener(t,e=>e.stopPropagation());
  $('terms2').addEventListener('keydown',e=>e.stopPropagation());
  paint();
