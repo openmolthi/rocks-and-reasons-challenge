@@ -2432,13 +2432,22 @@ let bossOutcome='',bossLite=false,bossPractice=null;
 const BOARD=(()=>{
  const URL_='',open=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(URL_);
  const NOTE="Sends this run's gameplay data and your nickname. No email, no location.";
+ // Terms and disclaimer: one collapsible, shown on the title card and beside Submit. Closed until the player opens it.
+ const TERMS=id=>`<details class="terms" id="${id}"><summary>Terms and disclaimer</summary><div>
+  <p><b>For fun, as is.</b> This game and its leaderboard are free and provided "as is" and "as available", without warranty of any kind. You play at your own risk.</p>
+  <p><b>No entitlement.</b> Taking part, a score, a leaderboard position, a receipt code or a claim card gives you no legal right to a prize, payment or any other benefit. Any prize or recognition is voluntary and entirely at the organiser's discretion. The organiser's decisions are final and legal recourse is excluded.</p>
+  <p><b>Scores and leaderboard.</b> Runs may be checked, held back, corrected or removed, and the leaderboard may be changed, reset or ended at any time, without notice and without giving reasons. Callsigns are not accounts and may be removed or renamed.</p>
+  <p><b>No liability.</b> To the fullest extent permitted by law, the organiser is not liable for any loss or damage arising from the game or the leaderboard, including lost scores or data, errors, interruptions or downtime.</p>
+  <p><b>Waiver.</b> By playing, and in particular by submitting a run, you accept these terms and waive any claim against the organiser in connection with the game, the leaderboard and any prize, as far as the law allows. If you do not agree, please do not play or submit.</p>
+  <p><b>Data.</b> Nothing is sent while you play. Submitting sends that run's gameplay data and your callsign, which may be shown publicly and analysed or published. Pick a made-up callsign, not your real name. No email, no location, no login.</p>
+  <p><b>Independent.</b> Not sponsored by, endorsed by or associated with LinkedIn, Google or GitHub.</p></div></details>`;
  const el=(t,a,h)=>{const e=document.createElement(t);for(const k in a||{})e.setAttribute(k,a[k]);if(h!=null)e.innerHTML=h;return e};
  const nickKey=s=>s.toLowerCase().replace(/[ _-]+/g,' ');
  // ---- game-over card: callsign, submit, result
  const panel=el('div',{id:'subm'},'<h3>Global leaderboard</h3>'+
   '<label class="pilot" id="nickwrap"><span>Callsign</span><input id="nick2" type="text" maxlength="12" placeholder="e.g. NOVA-7" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Callsign for the leaderboard. Pick a made-up name, not your real one."></label>'+
   '<button class="ghost" id="send" type="button">Submit score</button>'+
-  '<p class="small" id="sendnote" aria-live="polite"></p>'+
+  '<p class="small" id="sendnote" aria-live="polite"></p>'+TERMS('terms2')+
   '<div id="claim" hidden><p id="rankline"></p><p class="small" id="rcodeline">Receipt <b id="rcode"></b></p><img id="cardimg" alt="Claim card with callsign, score, date, version and receipt code">'+
   '<button class="ghost" id="savecard" type="button">Save claim card</button><p class="small" id="cardnote" aria-live="polite"></p></div>'+
   '<button class="link" id="board2" type="button">View leaderboard</button>');
@@ -2504,6 +2513,9 @@ const BOARD=(()=>{
  $('board2').addEventListener('click',()=>show_($('board2')));
  const tb=el('button',{type:'button',id:'board'},'Leaderboard<span>top 100</span>');$('go').insertAdjacentElement('afterend',tb);
  tb.addEventListener('click',e=>{e.stopPropagation();au();if(state==='title')show_(tb)});
+ $('tstats').insertAdjacentHTML('afterend',TERMS('terms1'));
+ for(const t of['pointerdown','click','keydown'])$('terms1').addEventListener(t,e=>e.stopPropagation());
+ $('terms2').addEventListener('keydown',e=>e.stopPropagation());
  paint();
  RR_DEBUG.board=()=>({open,busy,last:LOG.last?LOG.last.id:'',done:Object.assign({},done),payload:LOG.last?payload(LOG.last,pilot):null,note:note.textContent,card:()=>cardBlob,on:ov.classList.contains('on')});
  RR_DEBUG.rail=()=>rails()?{mode,side:M.side,lane:M.lane,count:M.count,period:M.period,clock:M.clock}:null;

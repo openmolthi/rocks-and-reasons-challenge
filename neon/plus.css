@@ -228,3 +228,10 @@ body[data-practice="1"] #best{color:#ffd65e;letter-spacing:.08em;text-transform:
 #totitle{margin-inline:auto}
 /* phone held sideways: score and Fly again stay on the first screen (as before); the submit panel follows below them */
 @media(max-height:640px) and (orientation:landscape){#over .card{display:flex;flex-direction:column}#subm{order:1;margin:10px 0 2px;padding:8px 10px 4px}#blist{max-height:46vh}}
+.terms{width:min(100%,385px);margin:8px auto 0;border:1px solid #414a80;border-radius:10px;background:#0b1031e6;text-align:left}
+.terms summary{cursor:pointer;min-height:40px;padding:11px 14px;font:700 11px/1.6 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#d1d8fe}
+.terms div{padding:0 14px 10px;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.terms p{margin:0 0 8px;font-size:12.5px;line-height:1.45;color:#b7c4e4}
+.terms p b{color:#f4f7ff}
+#subm .terms{width:100%;margin:2px 0 6px}
+@media(max-height:640px) and (orientation:landscape){.terms{margin-top:5px}.terms summary{min-height:34px;padding:7px 12px}}
