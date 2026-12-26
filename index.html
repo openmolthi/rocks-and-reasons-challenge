@@ -2505,15 +2505,13 @@ const BOARD=(()=>{
  {const g0=gameOver;gameOver=function(){const r=g0.apply(null,arguments);busy=false;paint();return r}}
 
  // ---- leaderboard card
- const ov=el('div',{class:'ov',id:'boardov'},'<div class="card" role="dialog" aria-labelledby="btitle"><div class="eyebrow">Top 100 · best run per callsign</div><h2 id="btitle">Leaderboard</h2><p class="small" id="bnote" aria-live="polite"></p><ol id="blist"></ol><div id="bmine"></div><button type="button" class="big" id="bclose">Back</button></div>');
+ const ov=el('div',{class:'ov',id:'boardov'},'<div class="card" role="dialog" aria-labelledby="btitle"><div class="eyebrow">Top 100 · best run per callsign</div><h2 id="btitle">Leaderboard</h2><p class="small" id="bnote" aria-live="polite"></p><ol id="blist"></ol><button type="button" class="big" id="bclose">Back</button></div>');
  document.body.appendChild(ov);
  let cache=null,opener=null;
  function render(d){const me=pilot?nickKey(pilot):'',ol=$('blist');ol.replaceChildren();
   d.top.forEach((x,i)=>{const li=el('li');if(me&&nickKey(String(x.n))===me)li.className='me';
    const a=el('i'),b=el('span'),c=el('b'),e=el('em');a.textContent=i+1;b.textContent=x.n;c.textContent=x.s;e.textContent=x.l>9?'OT':'L'+x.l;li.append(a,b,c,e);ol.appendChild(li)});
-  $('bnote').textContent=d.top.length?d.players+(d.players===1?' pilot':' pilots')+' so far.':'No runs yet. Be the first.';
-  const mine=LS.get('claims',[]),box=$('bmine');box.replaceChildren();
-  if(mine.length){const h=el('h3');h.textContent='Your receipts on this device';box.appendChild(h);for(const m of mine.slice().reverse()){const p=el('p',{class:'small'});p.textContent=m.code+' · '+m.nick+' · '+m.score+' · '+m.date;box.appendChild(p)}}}
+  $('bnote').textContent=d.top.length?d.players+(d.players===1?' pilot':' pilots')+' so far.':'No runs yet. Be the first.'}
  async function load(){if(!open){$('bnote').textContent='The leaderboard is not open yet.';$('blist').replaceChildren();return}
   if(cache&&Date.now()-cache.at<60000){render(cache.data);return}
   $('bnote').textContent='Loading…';if(cache)render(cache.data);

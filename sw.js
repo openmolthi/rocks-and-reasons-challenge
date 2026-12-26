@@ -1,7 +1,7 @@
 // Rocks & Reasons Global Challenge service worker: keeps the game available offline. Only same-origin GETs are
 // cached; leaderboard calls go to another origin and are never touched here.
 // Bump VERSION whenever any cached file changes, so phones pick up the new build.
-const VERSION = 'rrgc-2026-12-26-v1.0.7';
+const VERSION = 'rrgc-2026-12-26-v1.0.8';
 const FILES = [
   './',
   './index.html',
