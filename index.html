@@ -1787,7 +1787,7 @@ const PLUS=(()=>{
   if(art.naturalWidth){const w=Hc*art.width/art.height;g.globalAlpha=.6;g.drawImage(art,(Wc-w)*.8,0,w,Hc);g.globalAlpha=1}
   const sh=g.createLinearGradient(0,0,0,Hc);sh.addColorStop(0,'rgba(8,9,34,.75)');sh.addColorStop(.45,'rgba(8,9,34,.25)');sh.addColorStop(1,'rgba(8,9,34,.92)');g.fillStyle=sh;g.fillRect(0,0,Wc,Hc);
   const n=runQ.filter(q=>q.ok!=null),r=n.filter(q=>q.ok).length;g.textAlign='center';g.fillStyle='#ffffff';g.font='84px Fugaz,Impact,sans-serif';g.fillText('ROCKS & REASONS',Wc/2,150);
-  g.fillStyle='#60eeff';g.font='38px ui-monospace,Menlo,monospace';g.fillText(claim?claim.nick.toUpperCase()+' · CLAIM CARD':(pilot?pilot.toUpperCase()+' · ':'')+'MISSION REPORT',Wc/2,225);
+  g.fillStyle='#60eeff';g.font='38px ui-monospace,Menlo,monospace';g.fillText(claim?claim.nick.toUpperCase()+' · RECEIPT CARD':(pilot?pilot.toUpperCase()+' · ':'')+'MISSION REPORT',Wc/2,225);
   g.fillStyle='#ffffff';g.font='380px Fugaz,Impact,sans-serif';g.shadowColor='#ff6188';g.shadowBlur=50;g.fillText(String(score),Wc/2,640);g.shadowBlur=0;
   g.fillStyle='#ffd65e';g.font='52px Fugaz,Impact,sans-serif';g.fillText(score===1?'POINT':'POINTS',Wc/2,725);
   g.fillStyle='#e8ecff';g.font='40px ui-monospace,Menlo,monospace';g.fillText(levelName()+' · '+clock(flightT)+(n.length?' · '+r+'/'+n.length+' questions':''),Wc/2,claim?800:835);
@@ -2438,7 +2438,7 @@ let bossOutcome='',bossLite=false,bossPractice=null;
   gameOver=function(){const r=g0.apply(null,arguments);if(on){const c=$('over').querySelector('.card');c.classList.remove('slam');void c.offsetWidth;c.classList.add('slam')}return r}}
  RR_DEBUG.epic=()=>({said:said.slice(),on,lite,ft:+ft.toFixed(1),stamps,last:shout.textContent,combo,rings:rings.length,bits:bits.length,fleet:!!fleet,pods:['bomb','shield','slow'].filter(k=>items[k]>0).length,rush:rush>0});RR_DEBUG.epicLite=(v,keep)=>{lite=!!v;slow=0;lock=!!keep}}
 // ==== EPIC END ====
-// ==== CHALLENGE BEGIN ==== Global leaderboard: submit a finished run, see the top 100, save a claim card.
+// ==== CHALLENGE BEGIN ==== Global leaderboard: submit a finished run, see the top 100, save a receipt card.
 // Nothing leaves the device until the player presses Submit. What is sent then: this run's event log and the callsign.
 // No device, screen or locale fields are in the log (see the LOG block). The local weekday and hour of the launch are
 // in it, as before; event times are sent as milliseconds since launch, not as dates. Source: src/challenge.js. No Math.random.
@@ -2447,8 +2447,9 @@ const BOARD=(()=>{
  const NOTE="Sends this run's gameplay data and your nickname. No email, no location.";
  // Terms and disclaimer: one collapsible, shown on the title card and beside Submit. Closed until the player opens it.
  const TERMS=id=>`<details class="terms" id="${id}"><summary>Terms and disclaimer</summary><div>
+  <p><b>Organiser.</b> This challenge is run by Tea with Thi, with the help of Molthi ("the organiser").</p>
   <p><b>For fun, as is.</b> This game and its leaderboard are free and provided "as is" and "as available", without warranty of any kind. You play at your own risk.</p>
-  <p><b>No entitlement.</b> Taking part, a score, a leaderboard position, a receipt code or a claim card gives you no legal right to a prize, payment or any other benefit. Any prize or recognition is voluntary and entirely at the organiser's discretion. The organiser's decisions are final and legal recourse is excluded.</p>
+  <p><b>No entitlement.</b> Taking part, a score, a leaderboard position, a receipt code or a receipt card gives you no legal right to a prize, payment or any other benefit. Any prize or recognition is voluntary and entirely at the organiser's discretion. The organiser's decisions are final and legal recourse is excluded.</p>
   <p><b>Scores and leaderboard.</b> Runs may be checked, held back, corrected or removed, and the leaderboard may be changed, reset or ended at any time, without notice and without giving reasons. Callsigns are not accounts and may be removed or renamed.</p>
   <p><b>No liability.</b> To the fullest extent permitted by law, the organiser is not liable for any loss or damage arising from the game or the leaderboard, including lost scores or data, errors, interruptions or downtime.</p>
   <p><b>Waiver.</b> By playing, and in particular by submitting a run, you accept these terms and waive any claim against the organiser in connection with the game, the leaderboard and any prize, as far as the law allows. If you do not agree, please do not play or submit.</p>
@@ -2461,8 +2462,8 @@ const BOARD=(()=>{
   '<label class="pilot" id="nickwrap"><span>Callsign</span><input id="nick2" type="text" maxlength="12" placeholder="e.g. NOVA-7" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Callsign for the leaderboard. Pick a made-up name, not your real one."></label>'+
   '<button class="ghost" id="send" type="button">Submit score</button>'+
   '<p class="small" id="sendnote" aria-live="polite"></p>'+TERMS('terms2')+
-  '<div id="claim" hidden><p id="rankline"></p><p class="small" id="rcodeline">Receipt <b id="rcode"></b></p><img id="cardimg" alt="Claim card with callsign, score, date, version and receipt code">'+
-  '<button class="ghost" id="savecard" type="button">Save claim card</button><p class="small" id="cardnote" aria-live="polite"></p></div>'+
+  '<div id="claim" hidden><p id="rankline"></p><p class="small" id="rcodeline">Receipt <b id="rcode"></b></p><img id="cardimg" alt="Receipt card with callsign, score, date, version and receipt code">'+
+  '<button class="ghost" id="savecard" type="button">Save receipt card</button><p class="small" id="cardnote" aria-live="polite"></p></div>'+
   '<button class="link" id="board2" type="button">View leaderboard</button>');
  $('again').insertAdjacentElement('beforebegin',panel);
  const inp=$('nick2'),send=$('send'),note=$('sendnote');
@@ -2498,7 +2499,7 @@ const BOARD=(()=>{
   else{paint();note.textContent=err||(r&&r.error==='rejected'&&/nickname/.test(r.message||'')?'That callsign is not available. Pick another.':r&&r.message&&r.error!=='rejected'?r.message:'The leaderboard did not accept this run.')}}
  send.addEventListener('click',submit);
  $('savecard').addEventListener('click',async()=>{const n=$('cardnote');if(!cardBlob){n.textContent='The card is still being drawn. Try again in a second.';return}
-  const name='rocks-and-reasons-claim-'+$('rcode').textContent+'.png';
+  const name='rocks-and-reasons-receipt-'+$('rcode').textContent+'.png';
   try{const f=new File([cardBlob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});n.textContent='Choose "Save Image" to keep it on this device.';return}}catch(e){if(e&&e.name==='AbortError'){n.textContent='';return}}
   const a=el('a',{href:cardUrl,download:name});document.body.appendChild(a);a.click();a.remove();n.textContent='Saved to your downloads. You can also press and hold the picture.'});
  {const g0=gameOver;gameOver=function(){const r=g0.apply(null,arguments);busy=false;paint();return r}}

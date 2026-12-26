@@ -195,7 +195,7 @@ body[data-practice="1"] #best{color:#ffd65e;letter-spacing:.08em;text-transform:
  #prback{margin-top:4px;min-height:40px}
 }
 
-/* ==== Global Challenge: submit panel, claim card, leaderboard (src/challenge.css) ==== */
+/* ==== Global Challenge: submit panel, receipt card, leaderboard (src/challenge.css) ==== */
 #subm{margin:14px 0 4px;padding:12px 12px 6px;border:1px solid #414a80;border-radius:12px;background:#12173acc;text-align:center}
 #subm h3,#bmine h3{margin:0 0 10px;font:700 11px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:#ffd65e}
 #subm .pilot{display:block;width:100%;margin:0}
