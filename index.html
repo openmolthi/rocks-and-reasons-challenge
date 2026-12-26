@@ -839,7 +839,7 @@ function titleStats(){$('tstats').textContent=(best?'Best score: '+best+'. ':'')
 titleStats();
 
 // ---- chaos modes: short arcade-style rounds that switch in during a run ----
-const MODES={dark:['Lights Out','Tap to switch rails. Remember the X before it fades.'],mirror:['Mirror Universe','Tap to swap twins. Dodge the X on both sides. It speeds up; 24 beams clears the round.'],
+const MODES={dark:['Lights Out','Tap to switch rails. Remember the X before it fades. It fades fast and the beams speed up; 24 beams clears the round.'],mirror:['Mirror Universe','Tap to swap twins. Dodge the X on both sides. It speeds up; 24 beams clears the round.'],
 blast:['Rock Blaster','Tap where you want to shoot. Big rocks split in two.'],brick:['Brick Belt','Slide your finger to move. Keep the orb bouncing.'],hop:['Lane Hop','Tap above your ship to hop up, below to step back, beside it to slide left or right. Reach the top for 3 points.'],blade:['Blade Guard','Tap toward a mite to slash it. Your drone helps out.']};
 const MDUR=18;
 Object.defineProperty(MODES,'iris',{value:['The Iris','Tap to switch rails. Dodge each beam to reflect it. Eight hits break the eye.']});
@@ -849,7 +849,7 @@ function nextBeam(){
  M.side=Math.random()<.5?0:1;
  M.right=mode==='mirror'&&Math.random()<.5;
  M.clock=0;
- M.period=mode==='iris'?1.95-M.count*.105:mode==='mirror'?Math.max(.25,1.1-M.count*.06):1.65;
+ M.period=mode==='iris'?1.95-M.count*.105:mode==='mirror'?Math.max(.25,1.1-M.count*.06):mode==='dark'?Math.max(.22,.95-M.count*.07):1.65;
  M.skip=false;
 }
 function railStep(dt){
@@ -857,7 +857,7 @@ function railStep(dt){
  if(M.clock<M.period)return;
  if(!M.skip&&M.side===M.lane&&shieldT<=0)return chaosOut('hit');
  M.count++;addScore(1);
- if(mode==='iris'&&M.count===8||mode==='mirror'&&M.count===24){chaosEnd='cleared';endChaos();chaosEnd='time up';return}
+ if(mode==='iris'&&M.count===8||(mode==='mirror'||mode==='dark')&&M.count===24){chaosEnd='cleared';endChaos();chaosEnd='time up';return}
  nextBeam();
 }
 function railDraw(){
@@ -879,7 +879,7 @@ function railDraw(){
   X.fillStyle='#ffcf83';X.fillText(8-M.count,W*.83,y(M.side));
  }
  if(!M.skip){
-  const hidden=mode==='dark'&&f>.42&&f<.88&&!FX.calm;
+  const hidden=mode==='dark'&&M.clock>Math.max(.2,M.period*.3)&&!FX.calm;
   X.fillStyle='#ff7892';
   const bx=W*(M.right?.08+.60*f:.92-.60*f);
   if(hidden){for(let i=0;i<2;i++)X.fillText('?',bx,y(i))}
@@ -893,7 +893,7 @@ const vuln=()=>inv<=0&&shieldT<=0;
 const shipVis=()=>(state!=='crash'||crashT<.25)&&!(inv>0&&Math.floor(tick*12)%2);
 function edgePoint(){const a=R(0,6.28),rr=Math.hypot(Wu/2,50)+6;return[Wu/2+Math.cos(a)*rr,50+Math.sin(a)*rr]}
 function hopY(l){return l<=0?93:l<=7?M.lanes[l-1].y:17}
-function startChaos(){if(!modeOrder.length)modeOrder=Object.keys(MODES).sort(()=>Math.random()-.5).filter(m=>!['dark'].includes(m));mode=modeOrder.pop();modeT=MDUR;nextChaos=score+20;gates=[];buoys=[];if(palI)setPal(0,true);quip('mode');parts=[];M={t:0};if(rails()){Object.assign(M,{lane:0,count:0});nextBeam()}const cx=Wu/2;
+function startChaos(){if(!modeOrder.length)modeOrder=Object.keys(MODES).sort(()=>Math.random()-.5);mode=modeOrder.pop();modeT=MDUR;nextChaos=score+20;gates=[];buoys=[];if(palI)setPal(0,true);quip('mode');parts=[];M={t:0};if(rails()){Object.assign(M,{lane:0,count:0});nextBeam()}const cx=Wu/2;
  if(mode==='blast'){M.x=cx;M.y=55;M.a=-1.57;M.rocks=[];M.shots=[];M.spawn=0;M.cool=0}
  if(mode==='brick'){M.px=cx;M.pw=Math.min(9.5,Wu*.21);M.orb={x:cx,y:84,vx:0,vy:0,on:false};M.wait=.5;makeBricks();ptrX=null}
  if(mode==='hop'){M.lane=0;M.y=M.ty=93;M.hx=M.htx=Wu/2;M.up=1;M.lanes=[];for(let i=0;i<7;i++){const rocks=[];let x=R(-12,-4);while(x<Wu+12){const r=R(3,4);rocks.push({x,r,...rockShape()});x+=R(21,33)}M.lanes.push({y:82-i*(56/6),dir:i%2?1:-1,sp:R(9,15),rocks})}}
@@ -2145,7 +2145,7 @@ Object.defineProperty(MODES,'rift',{value:['Rift Run','Dodge blocks and bolts. C
   return u0(dt)};
  drawMode=function(){d0();if(mode==='hop'&&M.sw){const x=M.sw.x*u,y=93*u,r=u*3.2;X.fillStyle='#3a0d1c';X.strokeStyle='#ff5f6e';X.lineWidth=Math.max(2,u*.4);X.beginPath();X.moveTo(x+r*1.4,y);X.lineTo(x,y-r);X.lineTo(x-r*1.4,y);X.lineTo(x,y+r);X.closePath();X.fill();X.stroke()}};
  // no countdown bar or label over the field any more
- drawModeHud=function(){if(BASE[mode]&&state==='play')return;if(mode==='mirror'&&state==='play'){const bw=W*.5;X.save();X.fillStyle='rgba(232,244,241,.18)';X.fillRect((W-bw)/2,H*.2,bw,5);X.fillStyle='#ffd166';X.fillRect((W-bw)/2,H*.2,bw*Math.max(0,1-M.count/24),5);X.font='700 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';X.fillStyle='#e8f4f1';X.textAlign='center';X.fillText(MODES[mode][0]+' · '+Math.max(0,24-M.count)+' beams left',W/2,H*.2+20);X.restore();return}return h0()};
+ drawModeHud=function(){if(BASE[mode]&&state==='play')return;if((mode==='mirror'||mode==='dark')&&state==='play'){const bw=W*.5;X.save();X.fillStyle='rgba(232,244,241,.18)';X.fillRect((W-bw)/2,H*.2,bw,5);X.fillStyle='#ffd166';X.fillRect((W-bw)/2,H*.2,bw*Math.max(0,1-M.count/24),5);X.font='700 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';X.fillStyle='#e8f4f1';X.textAlign='center';X.fillText(MODES[mode][0]+' · '+Math.max(0,24-M.count)+' beams left',W/2,H*.2+20);X.restore();return}return h0()};
  MODES.blast[1]='Tap where you want to shoot. Big rocks split in two. They come faster and faster. One hit ends the round.';
  MODES.brick[1]='Slide your finger to move. The orb speeds up and your bar shrinks. Lose the orb and the round is over.';
  MODES.hop[1]='Use the arrow pad to hop up, step back or slide. Top = 3 points. The lanes speed up, and the start lane is not safe for long. One hit ends the round.';
