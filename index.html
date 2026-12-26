@@ -1811,7 +1811,7 @@ const PLUS=(()=>{
  $('title').insertAdjacentHTML('afterbegin','<div class="twinkle" aria-hidden="true"><i></i><i></i><i></i></div>');
  {const t=$('title').querySelector('.card'),box=toggles();box.id='ttog';($('how')||$('go')).insertAdjacentElement('afterend',box);paint();hud()}
  let meter=null;RR_DEBUG.plus={level(){if(!ensure())return null;if(!meter){meter=A.createAnalyser();meter.fftSize=4096;master.connect(meter)}const d=new Float32Array(meter.fftSize);meter.getFloatTimeDomainData(d);let pk=0,sq=0;for(const v of d){pk=Math.max(pk,Math.abs(v));sq+=v*v}return{peak:+pk.toFixed(3),rms:+Math.sqrt(sq/d.length).toFixed(4),state:A.state}},pref,get audio(){return{session:navigator.audioSession?navigator.audioSession.type:null,state:A?A.state:null,muted}},get paused(){return paused},openPause,closePause,get mus(){const c=MUS.cur||{};return{scene:MUS.scene,flavour:FLAV[MUS.scene],L:MUS.L,bpm:c.bpm,step:c.step||0,vol:MUS.vol,lp:MUS.lp,on:!!master,decks:MUS.decks.length,fading:MUS.decks.filter(d=>d.stopAt).length,count:Object.assign({},MUS.count),changes:MUS.changes,err:MUS.err||''}},get vo(){return{tok:VO.tok,talking:!!VO.src,cached:[...VO.buf.keys()]}},get runQ(){return runQ},get miss(){return miss},get got(){return[...got]},get fx(){return{pops:pops.length,rings:rings.length,sparks:sparks.length,comets:comets.length,tail:tail.length,sweep,mile,dots:document.querySelectorAll('.flydot').length}},setRun(n){runN=n},card:()=>card,text:shareText,lines:()=>{const o={};for(const k in QL)o[k]=QL[k];return o}};
- return{drawCard}})();
+ return{drawCard,confetti,S}})();
 // ==== PLUS END ====
 // ==== TRAIL BEGIN ==== Chaos round "Trail Racer": light-trail duel on a grid. Every ship leaves a solid trail; running
 // Swipe in a screen direction, or tap one of four fixed arrows (the Lane Hop pad). Hold BOOST for speed.
@@ -2453,7 +2453,7 @@ const BOARD=(()=>{
   <p><b>Scores and leaderboard.</b> Runs may be checked, held back, corrected or removed, and the leaderboard may be changed, reset or ended at any time, without notice and without giving reasons. Callsigns are not accounts and may be removed or renamed.</p>
   <p><b>No liability.</b> To the fullest extent permitted by law, the organiser is not liable for any loss or damage arising from the game or the leaderboard, including lost scores or data, errors, interruptions or downtime.</p>
   <p><b>Waiver.</b> By playing, and in particular by submitting a run, you accept these terms and waive any claim against the organiser in connection with the game, the leaderboard and any prize, as far as the law allows. If you do not agree, please do not play or submit.</p>
-  <p><b>Data.</b> Nothing is sent while you play. Submitting sends that run's gameplay data and your callsign, which may be shown publicly and analysed or published. Pick a made-up callsign, not your real name. No email, no location, no login.</p>
+  <p><b>Data.</b> Nothing is sent while you play. When you start typing a callsign after a run, the game loads the public leaderboard (it sends nothing about you). Submitting sends that run's gameplay data and your callsign, which may be shown publicly and analysed or published. Pick a made-up callsign, not your real name. No email, no location, no login.</p>
   <p><b>Independent.</b> Not sponsored by, endorsed by or associated with LinkedIn, Google or GitHub.</p></div></details>`;
  const el=(t,a,h)=>{const e=document.createElement(t);for(const k in a||{})e.setAttribute(k,a[k]);if(h!=null)e.innerHTML=h;return e};
  const nickKey=s=>s.toLowerCase().replace(/[ _-]+/g,' ');
@@ -2461,7 +2461,7 @@ const BOARD=(()=>{
  const panel=el('div',{id:'subm'},'<h3>Global leaderboard</h3>'+
   '<label class="pilot" id="nickwrap"><span>Callsign</span><input id="nick2" type="text" maxlength="12" placeholder="e.g. NOVA-7" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Callsign for the leaderboard. Pick a made-up name, not your real one."></label>'+
   '<button class="ghost" id="send" type="button">Submit score</button>'+
-  '<p class="small" id="sendnote" aria-live="polite"></p>'+TERMS('terms2')+
+  '<p class="small" id="sendnote" aria-live="polite"></p>'+'<div id="uplink" hidden aria-hidden="true"><div class="ant"><i></i><i></i><i></i></div><div class="bar"><b></b></div><p id="estline"></p></div>'+TERMS('terms2')+
   '<div id="claim" hidden><p id="rankline"></p><p class="small" id="rcodeline">Receipt <b id="rcode"></b></p><img id="cardimg" alt="Receipt card with callsign, score, date, version and receipt code">'+
   '<button class="ghost" id="savecard" type="button">Save receipt card</button><p class="small" id="cardnote" aria-live="polite"></p></div>'+
   '<button class="link" id="board2" type="button">View leaderboard</button>');
@@ -2471,6 +2471,10 @@ const BOARD=(()=>{
  let busy=false,cardBlob=null,cardUrl='';
  inp.value=pilot;
  const syncName=()=>{setPilot(inp.value);const t=$('pname');if(t)t.value=pilot};
+ // Warm-up: the first time the player touches the callsign field, read the public leaderboard. It wakes the Google
+ // script (so Submit skips most of the start-up delay) and gives the rank estimate. Nothing about the player is sent.
+ let warmed=false;const warm=()=>{if(warmed||!open||(cache&&Date.now()-cache.at<60000))return;warmed=true;fetchTop().catch(()=>{})};
+ inp.addEventListener('focus',warm);inp.addEventListener('pointerdown',warm);
  inp.addEventListener('input',syncName);inp.addEventListener('change',()=>{syncName();inp.value=pilot});
  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();syncName();inp.value=pilot;inp.blur();submit()}});
  for(const t of['pointerdown','click'])panel.addEventListener(t,e=>e.stopPropagation());
@@ -2479,22 +2483,43 @@ const BOARD=(()=>{
   return{v:1,nickname:nick,wait_ms:Math.max(0,Math.min(864e5,Math.round(Date.now()-end))),run:{id:run.id,c,e:run.e.map(x=>[Math.max(0,Math.round(x[0]-run.t)),x[1],x[2]])}}}
  function paint(){const run=LOG.last,r=run&&done[run.id];
   inp.value=pilot;$('claim').hidden=!r;inp.disabled=!!r||busy;send.disabled=busy||!!r||!open||!run||run.c.final_score<1;
-  send.textContent=busy?'Sending…':r?'Submitted':'Submit score';
+  send.textContent=busy?'Transmitting…':r?'Submitted':'Submit score';
   if(r)return;
   note.textContent=!open?'The leaderboard is not open yet. Your score still counts as your personal best.':run&&run.c.final_score<1?'Score at least one point to enter the leaderboard.':NOTE}
+ // ---- the reveal: the rank slams in; top ten gets confetti, first place the fanfare
+ function reveal(r){const el_=$('rankline');el_.classList.remove('slam');void el_.offsetWidth;el_.classList.add('slam');
+  try{if(r.listed&&r.rank===1){PLUS.S.best();PLUS.confetti(el_,46,['#ffd65e','#ff6188','#60eeff','#ffffff'])}
+   else if(r.listed&&r.rank<=10){PLUS.S.sparkle();PLUS.confetti(el_,26,['#ffd65e','#60eeff','#ffffff'])}
+   else{tone(660,.12,'triangle',.06,990)}}catch(e){}}
  function showResult(r){const date=String(r.at).slice(0,10);
   $('rankline').textContent=r.listed?(r.rank?'Rank '+r.rank+' of '+r.players+(r.best>r.score?' · your best is '+r.best:''):'On the leaderboard'):'Received. Not listed yet: this run is held for a manual check.';
-  $('rcode').textContent=r.receipt;note.textContent='Submitted as '+r.nickname+' on '+date+'. Keep the receipt: it proves this score is yours.';
+  $('rcode').textContent=r.receipt;reveal(r);note.textContent='Submitted as '+r.nickname+' on '+date+'. Keep the receipt: it proves this score is yours.';
   cardBlob=null;$('cardnote').textContent='';
   PLUS.drawCard({nick:r.nickname,code:r.receipt,date,version:LOG.version,rank:r.listed?r.rank:null}).then(b=>{cardBlob=b;if(cardUrl)URL.revokeObjectURL(cardUrl);cardUrl=b?URL.createObjectURL(b):'';$('cardimg').src=cardUrl;$('cardimg').hidden=!b});
   try{const list=LS.get('claims',[]);if(!list.some(x=>x.code===r.receipt)){list.push({code:r.receipt,nick:r.nickname,score:r.score,date});LS.set('claims',list.slice(-20))}}catch(e){}}
+ // ---- the wait: an uplink bar, ship-computer one-liners, a radar estimate of the rank, a soft beep. No Math.random.
+ const JOKES=['Negotiating with the leaderboard. It is playing hard to get.','Counting your rocks twice. Just to be sure.','Bribing the satellite with leftover bombs.',
+  'Checking whether that score was luck. Consensus: yes.','Uploading your reflexes. Compressing your excuses.','Asking the asteroids for a reference.',
+  'Polishing your callsign. It came out a bit dented.','Routing via Jupiter. Traffic is terrible.','Translating your score into Galactic Standard.',
+  'Notifying the rocks. They are taking it personally.','Waking the server hamster. It was on a break.','Double-checking the decimal point. Still impressive.',
+  'Filing your flight log in triplicate.','Informing your rivals. They are pretending not to care.','Signing the receipt with a very small pen.'];
+ let jokeN=0,jokeT=0,beepT=0;
+ function estimate(score){if(!cache||!cache.data||!cache.data.top)return '';const t=cache.data.top,me=nickKey(pilot);let ahead=0,mine=null;
+  for(const x of t){if(nickKey(String(x.n))===me){mine=x.s;continue}if(x.s>score)ahead++}
+  if(mine!=null&&mine>=score)return 'Radar: your best of '+mine+' stays on the board.';
+  if(ahead>=100)return 'Radar: just outside the top 100. For now.';
+  return 'Radar estimate: rank #'+(ahead+1)+'…'}
+ function uplink(on,score){const u=$('uplink');clearInterval(jokeT);clearInterval(beepT);u.hidden=!on;panel.classList.toggle('sending',on);
+  if(!on)return;$('estline').textContent=estimate(score);
+  const say=()=>{note.textContent=JOKES[(jokeN++)%JOKES.length]};say();jokeT=setInterval(say,1300);
+  const beep=()=>{try{tone(1320,.05,'square',.025);tone(1760,.04,'square',.018,0,.09)}catch(e){}};beep();beepT=setInterval(beep,900)}
  async function submit(){const run=LOG.last;if(busy||!open||!run||done[run.id]||run.c.final_score<1)return;
   syncName();const why=nickProblem(pilot);if(why){note.textContent=why;inp.focus();return}
-  busy=true;paint();note.textContent='Sending your run…';
+  busy=true;paint();jokeN=(run.id.charCodeAt(0)+run.id.charCodeAt(5))%JOKES.length;uplink(true,run.c.final_score);
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),45000);let r=null,err='';
   try{const res=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload(run,pilot)),redirect:'follow',credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal});
    r=await res.json()}catch(e){err='Could not reach the leaderboard. Check your connection and try again: this run stays here until you fly again.'}
-  clearTimeout(to);busy=false;
+  clearTimeout(to);busy=false;uplink(false);
   if(r&&r.ok){done[run.id]=r;if(r.top)cache={at:Date.now(),data:r};paint();showResult(r)}
   else{paint();note.textContent=err||(r&&r.error==='rejected'&&/nickname/.test(r.message||'')?'That callsign is not available. Pick another.':r&&r.message&&r.error!=='rejected'?r.message:'The leaderboard did not accept this run.')}}
  send.addEventListener('click',submit);
@@ -2512,10 +2537,11 @@ const BOARD=(()=>{
   d.top.forEach((x,i)=>{const li=el('li');if(me&&nickKey(String(x.n))===me)li.className='me';
    const a=el('i'),b=el('span'),c=el('b'),e=el('em');a.textContent=i+1;b.textContent=x.n;c.textContent=x.s;e.textContent=x.l>9?'OT':'L'+x.l;li.append(a,b,c,e);ol.appendChild(li)});
   $('bnote').textContent=d.top.length?d.players+(d.players===1?' pilot':' pilots')+' so far.':'No runs yet. Be the first.'}
+ async function fetchTop(){const res=await fetch(URL_+'?a=top',{redirect:'follow',credentials:'omit',referrerPolicy:'no-referrer'}),d=await res.json();if(!d.ok)throw 0;cache={at:Date.now(),data:d};return d}
  async function load(){if(!open){$('bnote').textContent='The leaderboard is not open yet.';$('blist').replaceChildren();return}
   if(cache&&Date.now()-cache.at<60000){render(cache.data);return}
   $('bnote').textContent='Loading…';if(cache)render(cache.data);
-  try{const res=await fetch(URL_+'?a=top',{redirect:'follow',credentials:'omit',referrerPolicy:'no-referrer'}),d=await res.json();if(!d.ok)throw 0;cache={at:Date.now(),data:d};if(ov.classList.contains('on'))render(d)}
+  try{const d=await fetchTop();if(ov.classList.contains('on'))render(d)}
   catch(e){$('bnote').textContent=cache?'Could not refresh. Showing the last list.':'Could not load the leaderboard. Check your connection.'}}
  function show_(from){opener=from||null;ov.classList.add('on');ov.scrollTop=0;load();setTimeout(()=>{if(ov.classList.contains('on'))$('bclose').focus({preventScroll:true})},60)}
  function shut(){ov.classList.remove('on');if(opener)opener.focus({preventScroll:true})}
@@ -2531,7 +2557,7 @@ const BOARD=(()=>{
  for(const t of['pointerdown','click','keydown'])$('terms1').addEventListener(t,e=>e.stopPropagation());
  $('terms2').addEventListener('keydown',e=>e.stopPropagation());
  paint();
- RR_DEBUG.board=()=>({open,busy,last:LOG.last?LOG.last.id:'',done:Object.assign({},done),payload:LOG.last?payload(LOG.last,pilot):null,note:note.textContent,card:()=>cardBlob,on:ov.classList.contains('on')});
+ RR_DEBUG.board=()=>({open,busy,warmed,cached:!!cache,jokes:JOKES.length,last:LOG.last?LOG.last.id:'',done:Object.assign({},done),payload:LOG.last?payload(LOG.last,pilot):null,note:note.textContent,card:()=>cardBlob,on:ov.classList.contains('on')});
  RR_DEBUG.rail=()=>rails()?{mode,side:M.side,lane:M.lane,count:M.count,period:M.period,clock:M.clock}:null;
  RR_DEBUG.gate=()=>{const sx=shipX();let g=null;for(const o of gates)if(o.x+9>=sx&&(!g||o.x<g.x))g=o;return{y:ship.y,vy:ship.vy,dx:g?g.x-sx:null,gy:g?g.gy:null,lives,level,flightT}};
  return{submit,show:show_}})();
