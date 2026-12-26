@@ -1,0 +1,31 @@
+{
+  "name": "Rocks & Reasons — Global Challenge 1.0",
+  "short_name": "R&R Challenge",
+  "description": "Global Challenge 1.0 · one-button arcade flight with trivia second chances and a global leaderboard. Only a submitted run sends anything: its gameplay data and your callsign.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080922",
+  "theme_color": "#080922",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
