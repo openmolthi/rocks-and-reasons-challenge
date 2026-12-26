@@ -2453,7 +2453,7 @@ const BOARD=(()=>{
   <p><b>Scores and leaderboard.</b> Runs may be checked, held back, corrected or removed, and the leaderboard may be changed, reset or ended at any time, without notice and without giving reasons. Callsigns are not accounts and may be removed or renamed.</p>
   <p><b>No liability.</b> To the fullest extent permitted by law, the organiser is not liable for any loss or damage arising from the game or the leaderboard, including lost scores or data, errors, interruptions or downtime.</p>
   <p><b>Waiver.</b> By playing, and in particular by submitting a run, you accept these terms and waive any claim against the organiser in connection with the game, the leaderboard and any prize, as far as the law allows. If you do not agree, please do not play or submit.</p>
-  <p><b>Data.</b> Nothing is sent while you play. When you start typing a callsign after a run, the game loads the public leaderboard (it sends nothing about you). Submitting sends that run's gameplay data and your callsign, which may be shown publicly and analysed or published. Pick a made-up callsign, not your real name. No email, no location, no login.</p>
+  <p><b>Data.</b> Nothing about you is sent while you play. The game loads the public leaderboard when it opens and when you type a callsign; that request carries nothing about you. Submitting sends that run's gameplay data and your callsign, which may be shown publicly and analysed or published. Pick a made-up callsign, not your real name. No email, no location, no login.</p>
   <p><b>Independent.</b> Not sponsored by, endorsed by or associated with LinkedIn, Google or GitHub.</p></div></details>`;
  const el=(t,a,h)=>{const e=document.createElement(t);for(const k in a||{})e.setAttribute(k,a[k]);if(h!=null)e.innerHTML=h;return e};
  const nickKey=s=>s.toLowerCase().replace(/[ _-]+/g,' ');
@@ -2549,7 +2549,14 @@ const BOARD=(()=>{
  $('bclose').addEventListener('click',shut);
  addEventListener('keydown',e=>{if(!ov.classList.contains('on'))return;e.stopPropagation();if(e.key==='Escape'){e.preventDefault();shut()}else if(e.key===' '&&document.activeElement.tagName!=='BUTTON')e.preventDefault()},true);
  $('board2').addEventListener('click',()=>show_($('board2')));
- const tb=el('button',{type:'button',id:'board'},'Leaderboard<span>top 100</span>');$('go').insertAdjacentElement('afterend',tb);
+ // the leaderboard button doubles as a live "top 5" strip on the landing screen; it fills in once the list arrives
+ const tb=el('button',{type:'button',id:'board'},'<span class="bh">Leaderboard<span>top 100 ▸</span></span><ol id="top5" aria-label="Top five"></ol>');$('go').insertAdjacentElement('afterend',tb);
+ function top5(){const ol=$('top5');if(!cache||!cache.data||!cache.data.top){ol.replaceChildren();return}const t=cache.data.top.slice(0,5);ol.replaceChildren();
+  if(!t.length){const li=el('li',{class:'empty'});li.textContent='No runs yet. Be the first on the board.';ol.appendChild(li);return}
+  const me=pilot?nickKey(pilot):'';t.forEach((x,i)=>{const li=el('li');if(me&&nickKey(String(x.n))===me)li.className='me';const a=el('i'),b=el('span'),c=el('b');a.textContent=i+1;b.textContent=x.n;c.textContent=x.s;li.append(a,b,c);ol.appendChild(li)})}
+ const refreshTop5=()=>{if(!open||(cache&&Date.now()-cache.at<60000)){top5();return}fetchTop().then(top5).catch(()=>{})};
+ setTimeout(refreshTop5,400);
+ {const s0=show;show=function(id){s0(id);if(id==='title')refreshTop5()}}
  tb.addEventListener('click',e=>{e.stopPropagation();au();if(state==='title')show_(tb)});
  $('tstats').insertAdjacentHTML('afterend',TERMS('terms1'));
  // badge that tells this edition apart from the other versions of the game
