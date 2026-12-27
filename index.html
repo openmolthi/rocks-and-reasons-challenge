@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="application-version" content="1.0">
+<meta name="application-version" content="1.1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -152,9 +152,9 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 <div class="rule"><i>5</i><span>Now and then a chaos mode takes over for 18 seconds: shoot rocks, break bricks, hop lanes or slash mites.</span></div>
 <div class="rule"><i>6</i><span>Fly through buoys: <b>?</b> asks a question, <b>★</b> drops an extra, the prism repaints space. Scrape past a rock for a close-shave point.</span></div>
 <button class="big" id="go">Launch</button>
-<label class="small">Global Challenge 1.0 · <input type="checkbox" id="radioOn"> Ship computer reactions</label>
+<label class="small">Global Challenge 1.1 · <input type="checkbox" id="radioOn"> Ship computer reactions</label>
 <p class="small" id="tstats"></p>
-<p class="small">Global Challenge: everyone starts each run from the same conditions. After a run, pick a callsign and submit your score; only then is anything sent (that run's gameplay data and the callsign). The game itself works in airplane mode.</p>
+<p class="small">Global Challenge: everyone starts each run from the same conditions. After a run, pick a callsign and submit your score; only then is anything sent (that run's gameplay data, the callsign, your country and your device type). The game itself works in airplane mode.</p>
 </div></div>
 
 <div class="ov" id="quiz"><div class="card">
@@ -602,7 +602,7 @@ const practice=null,continued=0;
 let best=LS.get('best',0),life=LS.get('life',{a:0,r:0}),muted=LS.get('muted',false),seen=new Set(LS.get('seen',[]));
 const used=new Set();
 let W,H,u,dpr,Wu;
-let lives=0,starN=0,items={bomb:0,shield:0,slow:0},slowT=0,shieldT=0,nextQ=5,qMode='crash',qAct='',qPend='bonus',easeT=0,rampT=1,buoys=[],buoyT=8,palT=0,palNext=50,flashT=0,streak=0,lastR='',quipT=6,quipAt=-9,readyMsg='Tap to fly',toastT=0,toastMsg='';
+let lives=0,starN=0,items={bomb:0,shield:0,slow:0},slowT=0,shieldT=0,nextQ=1e9,qDue=false,lastQ=-9,calmT=0,cd=0,cdMsg='',glide=0,qMode='crash',qAct='',qPend='bonus',easeT=0,rampT=1,buoys=[],buoyT=8,palT=0,palNext=50,flashT=0,streak=0,lastR='',quipT=6,quipAt=-9,readyMsg='Tap to fly',toastT=0,toastMsg='';
 let state='title',score=0,rightRun=0,ship={y:50,vy:0,a:0},gates=[],stars=[],parts=[],flame=0,inv=0,crashT=0,tick=0,planetX=0,curQ=null;
 const R=(a,b)=>a+Math.random()*(b-a);
 
@@ -647,7 +647,7 @@ function setPal(i,silent){palI=i;P=PALS[i];palT=i?20:0;flashT=silent?0:.6;docume
 function randPal(){let i;do i=1+Math.floor(Math.random()*(PALS.length-1));while(i===palI);setPal(i)}
 
 // ---- floating buoys between gates ----
-const BUOY={q:28,gift:46,prism:26};
+const BUOY={q:0,gift:74,prism:26};
 function makeBuoy(g){let t=Math.random()*100,k='gift';for(const b in BUOY){if((t-=BUOY[b])<0){k=b;break}}if(k==='q'&&!bonusQuiz())k='gift';buoys.push({k,x:g.x+spacing()*.5,y:Math.max(16,Math.min(88,g.gy+R(-4,4))),ph:R(0,6.28)})}
 function grabBuoy(b){burst(b.x,b.y,14,b.k==='q'?'#3fd0c0':b.k==='gift'?'#ffd166':'#ff6b9d');
  if(b.k==='prism'){randPal();toast(charge());SFX.right();return}
@@ -770,7 +770,7 @@ function debrief(why){
  rightRun>=5&&!LS.get('scholar',false)?'Five right. I’ve cancelled your tutoring.':'';
  if(msg){$('oquip').textContent='CPU: '+msg;if(n!==2&&n!==4)LS.set('scholar',true)}
 }
-function startRun(){const port=1;stamp='';$('album').textContent='';effects={};deckPower=[];swapRace=Math.random()<.5;flightT=(port-1)*12+(port===10 ? .01 : 0);level=Math.min(port,9);supplyAt=port*12;buoys=[];buoyT=8;streak=0;palNext=R(40,60);if(palI)setPal(0,true);rampT=0;score=0;rightRun=0;gates=[];parts=[];ship={y:50,vy:0,a:0};inv=0;lives=0;starN=0;items={bomb:0,shield:0,slow:0};slowT=0;shieldT=0;nextQ=5;toastT=0;mode=null;modeOrder=[];nextChaos=15;if(continued)resupply();readyMsg=continued?'Continue '+port+' · unranked':'Tap to fly';state='ready';show(null);hud();quip('start')}
+function startRun(){const port=1;stamp='';$('album').textContent='';effects={};deckPower=[];swapRace=Math.random()<.5;flightT=(port-1)*12+(port===10 ? .01 : 0);level=Math.min(port,9);supplyAt=port*12;buoys=[];buoyT=8;streak=0;palNext=R(40,60);if(palI)setPal(0,true);rampT=0;score=0;rightRun=0;gates=[];parts=[];ship={y:50,vy:0,a:0};inv=0;lives=0;starN=0;items={bomb:0,shield:0,slow:0};slowT=0;shieldT=0;nextQ=1e9;qDue=false;lastQ=-9;calmT=0;cd=0;glide=0;toastT=0;mode=null;modeOrder=[];nextChaos=15;if(continued)resupply();readyMsg=continued?'Continue '+port+' · unranked':'Tap to fly';state='ready';show(null);hud();quip('start')}
 function hud(){$('sc').textContent=state==='title'?'':score;$('best').textContent=best?'Best '+best:'';
  $('bar').classList.toggle('on',state==='play'||state==='ready'||state==='crash'||state==='ease');
  if(state==='title'||state==='over')$('quip').classList.remove('on');
@@ -786,12 +786,17 @@ for(const b of document.querySelectorAll('#bar button'))b.addEventListener('poin
 // Lane Hop arrow pad: the same moves as the arrow keys, so nobody has to aim a tap beside the ship.
 for(const b of document.querySelectorAll('#pad button'))b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();au();if(mode!=='hop')return;const d=b.dataset.d,h=d==='l'?-1:d==='r'?1:0,v=d==='u'?-1:d==='d'?1:0;if(state==='ready')tap(M.hx,M.y);else if(state==='play')modeTap(M.hx+h*20,M.y+v*20)});
 function show(id){for(const o of['title','quiz','over'])$(o).classList.toggle('on',o===id)}
-function flap(){ship.vy=-55;flame=.16;SFX.flap()}
-function tap(x,y){au();if(!fit())return;if(state==='play')mode?modeTap(x,y):flap();else if(state==='ready'){state='play';rampT=0;if(!mode)flap()}}
+function flap(){glide=0;ship.vy=-55;flame=.16;SFX.flap()}
+function tap(x,y){au();if(!fit())return;if(state==='play')mode?modeTap(x,y):flap();else if(state==='ready'){if(cd>0)return;if(!mode&&flightT>0&&gates.length){countdown();return}state='play';rampT=0;calmT=0;if(!mode)flap()}}
+// 3-2-1, then the ship glides on by itself: gravity comes back over GLIDE seconds, the first tap ends the glide
+const CD=1.8,GLIDE=.9;
+let cdAt=0;   // real time, so a slow device does not stretch it
+function countdown(){cd=CD;cdAt=performance.now()+CD*1000;cdMsg='';ship.vy=0}
+function holdCountdown(){if(cd>0){cd=0;readyMsg='Tap to fly'}}
 C.addEventListener('pointerdown',e=>{e.preventDefault();if(u){ptrX=e.clientX/u;tap(e.clientX/u,e.clientY*100/C.getBoundingClientRect().height)}});
 C.addEventListener('pointermove',e=>{if(mode==='brick'&&u)ptrX=e.clientX/u});
 addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(mode==='hop'&&(state==='play'||state==='ready')){const h=key==='arrowleft'||key==='a'?-1:key==='arrowright'||key==='d'?1:0,v=key==='arrowup'||key==='w'?-1:key==='arrowdown'||key==='s'?1:0;if(h||v){e.preventDefault();if(state==='ready')tap(M.hx,M.y);else modeTap(M.hx+h*20,M.y+v*20);return}}if(key==='z')useItem('bomb');else if(key==='x')useItem('shield');else if(key==='c')useItem('slow');if(e.code==='Space'||e.code==='ArrowUp'){if(state==='play'||state==='ready'){e.preventDefault();tap()}}else if(e.key==='1')useItem('bomb');else if(e.key==='2')useItem('shield');else if(e.key==='3')useItem('slow')});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')state='ready'});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){holdCountdown();if(state==='play'){state='ready';readyMsg='Tap to fly'}}});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
 function crash(){quip('crash');state='crash';slowT=0;shieldT=0;crashT=0;SFX.crash();if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
@@ -803,7 +808,7 @@ function pickQ(){const wantHard=Math.random()<.3+Math.min(score,30)/100;
  let pref=fresh.filter(i=>(QS[i][1]===2)===wantHard);if(!pref.length)pref=fresh;
  const i=pref[Math.floor(Math.random()*pref.length)];used.add(i);seen.add(i);LS.set('seen',[...seen]);return i}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}
-function askQ(mode){qMode=mode||'crash';const i=pickQ(),q=QS[i];curQ=q;const opts=[q[3],...q[4]].map((t,k)=>({t,ok:k===0})).sort(()=>Math.random()-.5);
+function askQ(mode){qMode=mode||'crash';qDue=false;lastQ=flightT;const i=pickQ(),q=QS[i];curQ=q;const opts=[q[3],...q[4]].map((t,k)=>({t,ok:k===0})).sort(()=>Math.random()-.5);
  $('qcat').textContent=CATS[q[0]];$('qhard').style.display=q[1]===2?'inline-block':'none';$('qtext').textContent=q[2];
  $('risk').style.display='none';$('stamp').textContent=!practice&&!continued&&stamp==='risk'?'Silver at stake · correct wins gold':'';
  cardQuip('qquip',qBuoy?'bq':qMode==='bonus'?'ask':'cask');qBuoy=false;
@@ -827,9 +832,9 @@ $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
 function reward(){const opts=[['star',34],['bomb',24],['shield',29],['slow',13]].filter(([k])=>k==='star'||items[k]<3);let t=Math.random()*opts.reduce((a,o)=>a+o[1],0),k='star';for(const o of opts){if((t-=o[1])<0){k=o[0];break}}
  lastR=k;if(k==='star'){starN++;if(starN>=3){starN-=3;lives++;lastR='life';return'a third star, which makes an extra life'}return'a star ('+starN+' of 3 toward a life)'}
  items[k]++;return{bomb:'a bomb that clears the asteroids on screen',shield:'a shield: 5 seconds of invincibility',slow:'slow-mo: 6 seconds at half speed'}[k]}
-function resume(){nextQ=Math.max(nextQ,(Math.floor(score/5)+1)*5);readyMsg='Tap to fly';inv=.6;state='ready';show(null);hud()}
+function resume(){nextQ=Math.max(nextQ,(Math.floor(score/5)+1)*5);readyMsg='Tap to fly';inv=.9;state='ready';show(null);hud();countdown()}
 $('qnext').addEventListener('click',()=>{if(qAct==='revive')revive();else if(qAct==='resume')resume();else gameOver()});
-function revive(){if(mode)nextChaos=score+20;mode=null;buoys=[];const sx=shipX();gates=gates.filter(g=>g.x<sx-CW-4||g.x>sx+40);ship={y:50,vy:0,a:0};parts=[];inv=2;slowT=0;shieldT=0;readyMsg='Extra life! Tap to fly';nextQ=Math.max(nextQ,(Math.floor(score/5)+1)*5);state='ready';show(null);hud()}
+function revive(){if(mode)nextChaos=score+20;mode=null;buoys=[];const sx=shipX();gates=gates.filter(g=>g.x<sx-CW-4||g.x>sx+40);ship={y:50,vy:0,a:0};parts=[];inv=2;slowT=0;shieldT=0;readyMsg='Extra life! Tap to fly';nextQ=Math.max(nextQ,(Math.floor(score/5)+1)*5);state='ready';show(null);hud();countdown()}
 function gameOver(){state='over';hud();const nb=!continued&&score>best;if(nb){best=score;LS.set('best',best)}
  $('otitle').textContent=nb&&score>0?'New best!':continued?'Continued · L'+continued:'Run over';cardQuip('oquip',nb&&score>0?'best':'over');$('os').textContent=score;$('ob').textContent=best;$('oq').textContent=rightRun;
  $('ostats').textContent='';show('over');hud()}
@@ -890,7 +895,7 @@ function railDraw(){
 let mode=null,modeT=0,modeOrder=[],M={},nextChaos=15,ptrX=null;
 const slowF=()=>slowT>0?.55:1;
 const vuln=()=>inv<=0&&shieldT<=0;
-const shipVis=()=>(state!=='crash'||crashT<.25)&&!(inv>0&&Math.floor(tick*12)%2);
+const shipVis=()=>cd>0||(state!=='crash'||crashT<.25)&&!(inv>0&&Math.floor(tick*12)%2);
 function edgePoint(){const a=R(0,6.28),rr=Math.hypot(Wu/2,50)+6;return[Wu/2+Math.cos(a)*rr,50+Math.sin(a)*rr]}
 function hopY(l){return l<=0?93:l<=7?M.lanes[l-1].y:17}
 function startChaos(){if(!modeOrder.length)modeOrder=Object.keys(MODES).sort(()=>Math.random()-.5);mode=modeOrder.pop();modeT=MDUR;nextChaos=score+20;gates=[];buoys=[];if(palI)setPal(0,true);quip('mode');parts=[];M={t:0};if(rails()){Object.assign(M,{lane:0,count:0});nextBeam()}const cx=Wu/2;
@@ -965,7 +970,8 @@ function update(dt){tick+=dt;const sp=(state==='play'?speed()*(mode?1:ramp()):st
  planetX-=sp*.03*dt;
  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=30*dt;p.l-=dt}parts=parts.filter(p=>p.l>0);
  if(flame>0)flame-=dt;if(toastT>0)toastT-=dt;if(state==='play'){if(inv>0)inv-=dt;if(slowT>0)slowT-=dt;if(shieldT>0)shieldT-=dt}
- if(state==='title'||state==='ready'){ship.y=(state==='title'?50:ship.y)+Math.sin(tick*3)*.04;ship.a=Math.sin(tick*2)*.08;return}
+ if(state==='title'||state==='ready'){ship.y=(state==='title'?50:ship.y)+Math.sin(tick*3)*.04;ship.a=Math.sin(tick*2)*.08;
+  if(cd>0){cd=(cdAt-performance.now())/1000;const n=String(Math.max(1,Math.ceil(cd*3/CD)));if(cd<=0){cd=0;state='play';rampT=0;calmT=0;glide=GLIDE;ship.vy=0;hud()}else if(n!==cdMsg){cdMsg=n;tone(n==='1'?880:660,.07,'sine',.05)}}return}
  if(state==='crash'){crashT+=dt;ship.vy+=120*dt;ship.y+=ship.vy*dt;ship.a+=dt*6;if(crashT>.9){if(mode)chaosOut('hit');else if(overtime()>0){if(lives>0){lives--;revive();readyMsg='Spare life used: '+lives+' left. Tap to fly'}else gameOver()}else askQ('crash')}return}
  if(state==='ease'){easeT+=dt;const k=Math.max(0,1-easeT/EASE),sdt=dt*k*k,v=speed();ship.vy*=Math.pow(.04,dt);ship.y=Math.max(4,Math.min(96,ship.y+ship.vy*sdt));ship.a*=Math.pow(.1,dt);for(const g of gates){g.x-=v*sdt;for(const r of g.rocks)r.rot+=r.spin*sdt}for(const b of buoys)b.x-=v*sdt;if(easeT>=EASE)askQ(qPend);return}
  if(state!=='play')return;
@@ -974,7 +980,7 @@ function update(dt){tick+=dt;const sp=(state==='play'?speed()*(mode?1:ramp()):st
  tickLevel(dt);
  quipT-=dt;if(quipT<=0)quip('idle');
  if(palI){palT-=dt;if(palT<=0){setPal(0,true);flashT=.35}}else{palNext-=dt;if(palNext<=0){palNext=R(45,70);randPal()}}
- ship.vy+=180*dt;ship.y+=ship.vy*dt;if(ship.y<2){ship.y=2;ship.vy=Math.max(ship.vy,0)}
+ if(glide>0)glide-=dt;ship.vy+=180*(glide>0?.1+.9*(1-glide/GLIDE)**2:1)*dt;ship.y+=ship.vy*dt;if(ship.y<2){ship.y=2;ship.vy=Math.max(ship.vy,0)}
  ship.a=Math.max(-.5,Math.min(.9,ship.vy*.016));
  const v=speed()*ramp();for(const g of gates){g.x-=v*dt;for(const r of g.rocks)r.rot+=r.spin*dt}
  for(const b of buoys)b.x-=(v+2)*dt;buoys=buoys.filter(b=>b.x>-10);buoyT-=dt;
@@ -983,7 +989,7 @@ function update(dt){tick+=dt;const sp=(state==='play'?speed()*(mode?1:ramp()):st
  const sx=shipX();
  for(const g of gates){if(!g.passed&&g.x+CW/2<sx){g.passed=true;score+=effects.Double?2:1;SFX.point();if(g.minc<1.5&&g.fair){score++;toast('Close shave +1');quip('shave',true);tone(1200,.12,'triangle',.06,1800,.1)}hud()}}
  for(const b of buoys){if(effects.Tractor&&b.k!=='q'&&Math.abs(b.x-sx)<20)b.y+=(ship.y-b.y)*Math.min(1,dt*18);const dx=b.x-sx,dy=b.y+Math.sin(tick*2.2+b.ph)*1.6-ship.y;if(dx*dx+dy*dy<4.6*4.6){buoys=buoys.filter(o=>o!==b);grabBuoy(b);if(state!=='play')return;break}}
- if(score>=nextQ){nextQ=(Math.floor(score/5)+1)*5;if(bonusQuiz())return softAsk('bonus')}
+ calmT+=dt;if(qDue&&calmT>1.5&&flightT-lastQ>5&&!buoys.some(b=>b.x>sx-6&&b.x<sx+45)&&!gates.some(g=>Math.abs(g.x-sx)<13)){qDue=false;return softAsk('bonus')}
  if(score>=nextChaos)return startChaos();
  if((shieldT>0||effects.Bounce)&&ship.y>99){ship.y=99;ship.vy=-40}
  const fair=inv<=0&&shieldT<=0&&slowT<=0;
@@ -1004,7 +1010,7 @@ function draw(){if(FX.on)X.clearRect(0,0,W,H);else{X.fillStyle=P.bg;X.fillRect(0
  arcade.field();
  if(slowT>0){X.fillStyle='rgba(63,208,192,.07)';X.fillRect(0,0,W,H)}
  if(toastT>0&&state==='play'){X.fillStyle=P.acc;X.textAlign='center';X.font='800 '+Math.round(Math.max(18,u*2.8))+'px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';X.globalAlpha=Math.min(1,toastT*2);X.fillText(toastMsg,W/2,H*.13,W*.92);X.globalAlpha=1}
- if(state==='ready'){X.fillStyle=P.text;X.textAlign='center';X.font='700 '+Math.round(Math.max(18,u*3))+'px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';X.globalAlpha=FX.calm?1:.87+.13*Math.sin(tick*5);X.fillText(readyMsg,W/2,H*.62,W*.92);X.globalAlpha=1}
+ if(state==='ready'){X.fillStyle=P.text;X.textAlign='center';X.font='700 '+Math.round(Math.max(18,u*3))+'px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';X.globalAlpha=FX.calm?1:.87+.13*Math.sin(tick*5);if(cd>0){const f=cd*3/CD%1;X.font='800 '+Math.round(u*(9+3*f))+'px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';X.fillText(cdMsg,W/2,H*.3)}else X.fillText(readyMsg,W/2,H*.62,W*.92);X.globalAlpha=1}
  drawModeHud();
  if(state==='ease'){X.fillStyle='rgba(6,20,25,'+(Math.min(1,easeT/EASE)*.45)+')';X.fillRect(0,0,W,H)}
  if(flashT>0&&!FX.on){X.fillStyle='rgba('+P.glow+','+(flashT*.7)+')';X.fillRect(0,0,W,H)}}
@@ -1014,11 +1020,12 @@ function draw(){if(FX.on)X.clearRect(0,0,W,H);else{X.fillStyle=P.bg;X.fillRect(0
 // rising and the gaps keep closing until nobody can survive. In overtime there is no second-chance question: a crash
 // costs a spare life, and with none left it ends the run (since 2026-12-25a; before, spare lives did not count). A run is therefore measured in points and seconds.
 let flightT=0,level=1;
-const LEVEL_SECONDS=12,
- LEVEL_SPEED=[28,31,34,37,40,43,46,48,50],     // scroll speed per level
+const LEVEL_SECONDS=12,LEVEL_STARTS=[0,8,16,24,36,48,60,72,84],OVERTIME_AT=96,   // levels 1-3: 8 s, 4-9: 12 s
+ levelAt=t=>{let n=1;while(n<9&&t>=LEVEL_STARTS[n])n++;return n},
+ LEVEL_SPEED=[31,33,35,37,40,43,46,48,50],     // scroll speed per level
  LEVEL_GAP=[31,30,29,28,27,26,25,24,23],   // opening between the rock columns
  LEVEL_SPACING=[52,51,50,48,47,46,46,45,45];   // distance between gates
-const overtime=()=>Math.max(0,flightT-LEVEL_SECONDS*9);
+const overtime=()=>Math.max(0,flightT-OVERTIME_AT);
 // Bonus questions (every 5 points, and question buoys) only interrupt the early levels. From the level after this
 // one, the only question left is the second chance after a crash.
 const QUIZ_UNTIL_LEVEL=4;
@@ -1033,14 +1040,14 @@ let lvlShown='';
 function showLevel(){const on=state==='play'||state==='ready'||state==='ease'||state==='crash',t=on?levelName()+' · '+clock(flightT):'';if(t!==lvlShown){lvlShown=t;lvlEl.textContent=t}}
 // called once per frame of normal flight
 function tickLevel(dt){const was=overtime()>0;flightT+=dt;
- if(!practice&&flightT>=supplyAt){supplyAt+=12;resupply()}const nl=Math.min(9,1+Math.floor(flightT/LEVEL_SECONDS));
- if(nl>level){level=nl;checkpoint(level);tone(660,.12,'square',.06,990);tone(990,.16,'square',.05,1320,.1);flashT=.22}
+ if(!practice&&flightT>=supplyAt){supplyAt+=12;resupply()}const nl=levelAt(flightT);
+ if(nl>level){if(level<=QUIZ_UNTIL_LEVEL)qDue=true;level=nl;checkpoint(level);tone(660,.12,'square',.06,990);tone(990,.16,'square',.05,1320,.1);flashT=.22}
  else if(!was&&overtime()>0){checkpoint(10);tone(220,.5,'sawtooth',.07,110);flashT=.4}
  showLevel()}
 {const h0=hud;hud=function(){h0();showLevel()};
  const note=document.createElement('p');note.className='small';note.id='otime';document.getElementById('again').insertAdjacentElement('beforebegin',note);
  const g0=gameOver;gameOver=function(){g0();note.textContent='Flight time '+clock(flightT)+' · reached '+levelName().toLowerCase()+'.'}}
-{const p=document.createElement('div');p.className='rule';p.innerHTML='<i>7</i><span>Every supply and pink prism gives 10 flight seconds of Tractor (pull gifts), Bounce (safe floor) or Double (2× gate points). No automatic rescue and no free shields. Nine levels of 12 flying seconds each, then overtime: faster, tighter, and no more questions. Each crash costs a spare life; with none left, the crash ends the run. You are measured in points and seconds.</span>';document.getElementById('go').insertAdjacentElement('beforebegin',p)}
+{const p=document.createElement('div');p.className='rule';p.innerHTML='<i>7</i><span>Every supply and pink prism gives 10 flight seconds of Tractor (pull gifts), Bounce (safe floor) or Double (2× gate points). No automatic rescue and no free shields. Nine levels: three of 8 flying seconds, six of 12, then overtime: faster, tighter, and no more questions. Each crash costs a spare life; with none left, the crash ends the run. You are measured in points and seconds.</span>';document.getElementById('go').insertAdjacentElement('beforebegin',p)}
 // ==== DIFFICULTY END ====
 
 // ==== SPRITES BEGIN ==== (planet, rocks, ship and buoy artwork. Source: src/sprites.js)
@@ -1213,10 +1220,10 @@ const RR_DEBUG={get s(){return{y:ship.y,vy:ship.vy,state,score,mode,fx:FX.on,glo
 
 // --- Event log: one case per run, one event per thing that happened. No device identifiers are recorded, only a
 // random run id, play data, the callsign if one was typed in, and the local weekday and hour the run started (kept
-// on Thi's request, 26 Dec 2026). No screen size, no display mode, no rendering mode. Kept in memory only; it leaves
+// on Thi's request, 26 Dec 2026). Since 1.1 also country and device type, added in the CHALLENGE block. Kept in memory only; it leaves
 // the device when the player submits the run, and not otherwise.
 const LOG=(()=>{
- const VERSION='challenge-1.0',MAX_EVENTS=12000,TAP_ROOM=3000;
+ const VERSION='challenge-1.1',MAX_EVENTS=12000,TAP_ROOM=3000;
  let runs=[];
  const rid=()=>{const b=new Uint8Array(8);crypto.getRandomValues(b);return[...b].map(x=>x.toString(16).padStart(2,'0')).join('')};
  let cur=null,lastTap=0,lastGate=0,gateTaps=0,asked=0,qCtx=null,lastOk=null,chaos=null,quitFlag=false;
@@ -1249,7 +1256,7 @@ const LOG=(()=>{
  wrap(()=>modeTap,f=>modeTap=f,(f,a)=>{ev('Chaos tap',{chaos_mode:mode,score});return f.apply(null,a)});
  wrap(()=>crash,f=>crash=f,(f,a)=>{const o=flight();o.cause=mode?'chaos mode: '+MODES[mode][0]:ship.y>101?'fell below the field':'rock';o.seconds_since_tap=n1((Date.now()-lastTap)/1000);o.spare_lives=lives;ev('Crash',o);return f.apply(null,a)});
  wrap(()=>askQ,f=>askQ=f,(f,a)=>{const trig=qBuoy?'buoy':a[0]||'crash',r=f.apply(null,a);asked=Date.now();
-  qCtx={trigger:trig==='bonus'?'every 5 points':trig,category:CATS[curQ[0]],difficulty:curQ[1]===2?'hard':'normal',question_id:QS.indexOf(curQ)};ev('Question asked',Object.assign({score},qCtx));return r});
+  qCtx={trigger:trig==='bonus'?'level up':trig,category:CATS[curQ[0]],difficulty:curQ[1]===2?'hard':'normal',question_id:QS.indexOf(curQ)};ev('Question asked',Object.assign({score},qCtx));return r});
  $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!qCtx)return;const ok=b.dataset.ok==='1';lastOk=ok;
   const hard=curQ[1]===2,bonus=qMode==='bonus';ev(ok?'Answer correct':'Answer wrong',Object.assign({result:ok?'correct':'wrong',answer_seconds:n1((Date.now()-asked)/1000),answer_speed:Date.now()-asked<4000?'1 - under 4 s':Date.now()-asked<10000?'2 - 4 to 10 s':'3 - over 10 s',
    option_position:[...$('opts').children].indexOf(b)+1,streak:ok?streak+1:0,points_awarded:ok&&hard?5:0,consequence:bonus?(ok?'extra earned':'no extra'):ok?'revived':lives>0?'spare life used':'run ended',question:String(curQ[2]).slice(0,90)},qCtx))},true);
@@ -1280,7 +1287,7 @@ const LOG=(()=>{
 {const keys={uBomb:'1 · Z',uShield:'2 · X',uSlow:'3 · C'};for(const id in keys)$(id).dataset.key=keys[id];
  const p=document.createElement('p');p.className='small desk';p.textContent='Keyboard: Space to thrust. 1 2 3 or Z X C for bomb, shield and slow-mo. Arrow keys or WASD in Lane Hop.';$('go').insertAdjacentElement('beforebegin',p)}
 // test-only hooks used by tools/log_test.js
-RR_DEBUG.log=LOG;RR_DEBUG.resumeOnRock=()=>{for(const g of gates)g.x=shipX()+2;resume();return Math.min(...gates.map(g=>g.x-9-shipX()))};RR_DEBUG.end=()=>gameOver();RR_DEBUG.safe=s=>{inv=s};RR_DEBUG.time=s=>{flightT=s;level=Math.min(9,1+Math.floor(s/LEVEL_SECONDS))};RR_DEBUG.diff=()=>({level,flightT,name:levelName(),speed:speed(),gap:levelGap(),spacing:spacing(),hud:lvlEl.textContent});RR_DEBUG.hop=()=>{if(mode!=='hop'){modeOrder=['hop'];nextChaos=score}return mode==='hop'?{x:M.hx,tx:M.htx,y:M.y,lane:M.lane,w:Wu}:null};RR_DEBUG.give=()=>{items={bomb:2,shield:2,slow:2};hud();return items};RR_DEBUG.lives=n=>{lives=n;hud();return lives};RR_DEBUG.rewardSample=n=>{const c={};for(let i=0;i<n;i++){items={bomb:0,shield:0,slow:0};starN=0;lives=0;reward();c[lastR]=(c[lastR]||0)+1}items={bomb:0,shield:0,slow:0};starN=0;lives=0;hud();return c};RR_DEBUG.buoySample=n=>{const c={},b0=buoys,q0=bonusQuiz();for(let i=0;i<n;i++){buoys=[];makeBuoy({x:0,gy:50});c[buoys[0].k]=(c[buoys[0].k]||0)+1}buoys=b0;return{c,bonusQuiz:q0}};
+RR_DEBUG.log=LOG;RR_DEBUG.resumeOnRock=()=>{for(const g of gates)g.x=shipX()+2;resume();return Math.min(...gates.map(g=>g.x-9-shipX()))};RR_DEBUG.end=()=>gameOver();RR_DEBUG.safe=s=>{inv=s};RR_DEBUG.time=s=>{flightT=s;level=levelAt(s)};RR_DEBUG.diff=()=>({level,flightT,name:levelName(),speed:speed(),gap:levelGap(),spacing:spacing(),hud:lvlEl.textContent});RR_DEBUG.hop=()=>{if(mode!=='hop'){modeOrder=['hop'];nextChaos=score}return mode==='hop'?{x:M.hx,tx:M.htx,y:M.y,lane:M.lane,w:Wu}:null};RR_DEBUG.give=()=>{items={bomb:2,shield:2,slow:2};hud();return items};RR_DEBUG.lives=n=>{lives=n;hud();return lives};RR_DEBUG.rewardSample=n=>{const c={};for(let i=0;i<n;i++){items={bomb:0,shield:0,slow:0};starN=0;lives=0;reward();c[lastR]=(c[lastR]||0)+1}items={bomb:0,shield:0,slow:0};starN=0;lives=0;hud();return c};RR_DEBUG.buoySample=n=>{const c={},b0=buoys,q0=bonusQuiz();for(let i=0;i<n;i++){buoys=[];makeBuoy({x:0,gy:50});c[buoys[0].k]=(c[buoys[0].k]||0)+1}buoys=b0;return{c,bonusQuiz:q0}};
 // ==== LOG END ====
 
 // ==== PLAY BEGIN ==== (bomb shockwave, chaos-mode rules, player name. Source: src/play.js)
@@ -1426,7 +1433,7 @@ RR_DEBUG.retroAim=x=>{ptrX=x};
 RR_DEBUG.retroSkip=()=>{if(mode!=='retro')return;if(M.ph==='brick')M.bricks=[];else if(M.ph==='pong'&&M.orb.on){M.orb.y=9.5;M.orb.vy=-40}else if(M.ph==='inv')M.inv=[]};
 // ==== TRILOGY END ====
 for(const r of document.querySelectorAll('#title .rule')){const n=r.querySelector('i').textContent,s=r.querySelector('span');
- if(n==='4')s.innerHTML='Up to level '+QUIZ_UNTIL_LEVEL+', every 5 points bring a bonus question. Right answers earn a star (3 make a life), a bomb, a shield or slow-mo. From level '+(QUIZ_UNTIL_LEVEL+1)+' on, questions come only when you crash.';
+ if(n==='4')s.innerHTML='Levels 1 to '+QUIZ_UNTIL_LEVEL+' each end with one bonus question. Right answers earn a star (3 make a life), a bomb, a shield or slow-mo. From level '+(QUIZ_UNTIL_LEVEL+1)+' on, questions come only when you crash.';
  if(n==='5')s.innerHTML='Now and then a chaos round takes over: shoot rocks, break bricks, hop lanes, slash mites, race light trails or fly a trench. No clock: every round gets harder the longer it lasts, until one hit, or one lost orb, ends it. That costs you nothing else. At 50 points a special level waits: breakout, pong and invaders in a row. At 100 and 200 points a boss arrives.'}
 
 // --- Callsign: optional on the title card, needed to submit a run. Letters, digits, space, underscore and hyphen
@@ -1744,7 +1751,7 @@ const PLUS=(()=>{
  $('hud').appendChild(pauseBtn);
  const pc=el('div',{class:'ov',id:'pausec'},'<div class="card" role="dialog" aria-labelledby="ptitle"><div class="eyebrow">Flight on hold</div><h2 id="ptitle">Paused</h2><p class="qq" id="pquip"></p><div id="ptog"></div><button class="big" id="presume">Resume</button><button class="ghost" id="phow">How to play</button><button class="link" id="pend">End the run and keep my score</button></div>');
  document.body.appendChild(pc);$('ptog').appendChild(toggles());
- function openPause(){if(paused||(state!=='play'&&state!=='ready'))return;if(state==='play'){state='ready';inv=Math.max(inv,.8);readyMsg='Paused. Tap to fly'}paused=true;S.pause();$('pquip').textContent=line('pause');pc.classList.add('on');MUS.vol=-1;hud();setTimeout(()=>$('presume').focus({preventScroll:true}),60)}
+ function openPause(){if(paused||(state!=='play'&&state!=='ready'))return;holdCountdown();if(state==='play'){state='ready';inv=Math.max(inv,.8);readyMsg='Paused. Tap to fly'}paused=true;S.pause();$('pquip').textContent=line('pause');pc.classList.add('on');MUS.vol=-1;hud();setTimeout(()=>$('presume').focus({preventScroll:true}),60)}
  function closePause(){if(!paused)return;paused=false;pc.classList.remove('on');S.unpause();MUS.vol=-1;hud()}
  pauseBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();au();openPause()});
  $('presume').addEventListener('click',e=>{e.stopPropagation();closePause()});
@@ -2440,11 +2447,12 @@ let bossOutcome='',bossLite=false,bossPractice=null;
 // ==== EPIC END ====
 // ==== CHALLENGE BEGIN ==== Global leaderboard: submit a finished run, see the top 100, save a receipt card.
 // Nothing leaves the device until the player presses Submit. What is sent then: this run's event log and the callsign.
-// No device, screen or locale fields are in the log (see the LOG block). The local weekday and hour of the launch are
+// Since 1.1 the run carries a country and the device type. The country is looked up here, on the device, from its time
+// zone; the time zone itself is never sent, and nothing finer than the country exists anywhere. The local weekday and hour of the launch are
 // in it, as before; event times are sent as milliseconds since launch, not as dates. Source: src/challenge.js. No Math.random.
 const BOARD=(()=>{
  const URL_='https://script.google.com/macros/s/AKfycbxnI62OZGcMVTzrmYxraA_N2i0qMAPxq0tMw0HtF6I-IxdmME6zeN26NqoRHL6_Yqfa6w/exec',open=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(URL_);
- const NOTE="Sends this run's gameplay data and your nickname. No email, no location.";
+ const NOTE="Sends this run's gameplay data, your callsign, your device type and your country (guessed from your time zone). No email, no exact location.";
  // Terms and disclaimer: one collapsible, shown on the title card and beside Submit. Closed until the player opens it.
  const TERMS=id=>`<details class="terms" id="${id}"><summary>Terms and disclaimer</summary><div>
   <p><b>Organiser.</b> This challenge is run by Tea with Thi, with the help of Molthi ("the organiser").</p>
@@ -2453,9 +2461,23 @@ const BOARD=(()=>{
   <p><b>Scores and leaderboard.</b> Runs may be checked, held back, corrected or removed, and the leaderboard may be changed, reset or ended at any time, without notice and without giving reasons. Callsigns are not accounts and may be removed or renamed.</p>
   <p><b>No liability.</b> To the fullest extent permitted by law, the organiser is not liable for any loss or damage arising from the game or the leaderboard, including lost scores or data, errors, interruptions or downtime.</p>
   <p><b>Waiver.</b> By playing, and in particular by submitting a run, you accept these terms and waive any claim against the organiser in connection with the game, the leaderboard and any prize, as far as the law allows. If you do not agree, please do not play or submit.</p>
-  <p><b>Data.</b> Nothing about you is sent while you play. The game loads the public leaderboard when it opens and when you type a callsign; that request carries nothing about you. Submitting sends that run's gameplay data and your callsign, which may be shown publicly and analysed or published. Pick a made-up callsign, not your real name. No email, no location, no login.</p>
+  <p><b>Data.</b> Nothing about you is sent while you play. The game loads the public leaderboard when it opens and when you type a callsign; that request carries nothing about you. Submitting sends that run's gameplay data, your callsign, your country, and your device type, orientation, input method and view size. All of it may be shown publicly and analysed or published. Pick a made-up callsign, not your real name. No email, no city or exact location, no login.</p>
+  <p><b>Country.</b> The country is a guess made on your device from its time zone setting. Only the country is sent, not the time zone. It can be wrong, for example when you travel or change the setting; unclear zones count as "unknown". The country leaderboard adds up the points of all submitted runs per country, just for fun.</p>
+  <p><b>Saved run.</b> Your best run that you did not submit is kept on this device for up to 30 days so you can still send it. It is not sent unless you press Submit.</p>
   <p><b>Independent.</b> Not sponsored by, endorsed by or associated with LinkedIn, Google or GitHub.</p></div></details>`;
  const el=(t,a,h)=>{const e=document.createElement(t);for(const k in a||{})e.setAttribute(k,a[k]);if(h!=null)e.innerHTML=h;return e};
+ // ---- country (from the time zone, looked up on the device) and device type, noted when a run starts
+ const ZONES={"AD":"Europe/Andorra","AE":"Asia/Dubai","AF":"Asia/Kabul","AG":"America/Antigua","AI":"America/Anguilla","AL":"Europe/Tirane","AM":"Asia/Yerevan","AO":"Africa/Luanda","AQ":"Antarctica/Casey Antarctica/Davis Antarctica/DumontDUrville Antarctica/Mawson Antarctica/McMurdo Antarctica/Palmer Antarctica/Rothera Antarctica/South_Pole Antarctica/Syowa Antarctica/Troll Antarctica/Vostok","AR":"America/Argentina/Buenos_Aires America/Argentina/Catamarca America/Argentina/ComodRivadavia America/Argentina/Cordoba America/Argentina/Jujuy America/Argentina/La_Rioja America/Argentina/Mendoza America/Argentina/Rio_Gallegos America/Argentina/Salta America/Argentina/San_Juan America/Argentina/San_Luis America/Argentina/Tucuman America/Argentina/Ushuaia America/Buenos_Aires America/Catamarca America/Cordoba America/Jujuy America/Mendoza America/Rosario","AS":"Pacific/Pago_Pago Pacific/Samoa US/Samoa","AT":"Europe/Vienna","AU":"Antarctica/Macquarie Australia/ACT Australia/Adelaide Australia/Brisbane Australia/Broken_Hill Australia/Canberra Australia/Currie Australia/Darwin Australia/Eucla Australia/Hobart Australia/LHI Australia/Lindeman Australia/Lord_Howe Australia/Melbourne Australia/NSW Australia/North Australia/Perth Australia/Queensland Australia/South Australia/Sydney Australia/Tasmania Australia/Victoria Australia/West Australia/Yancowinna","AW":"America/Aruba","AX":"Europe/Mariehamn","AZ":"Asia/Baku","BA":"Europe/Sarajevo","BB":"America/Barbados","BD":"Asia/Dacca Asia/Dhaka","BE":"Europe/Brussels","BF":"Africa/Ouagadougou","BG":"Europe/Sofia","BH":"Asia/Bahrain","BI":"Africa/Bujumbura","BJ":"Africa/Porto-Novo","BL":"America/St_Barthelemy","BM":"Atlantic/Bermuda","BN":"Asia/Brunei","BO":"America/La_Paz","BQ":"America/Kralendijk","BR":"America/Araguaina America/Bahia America/Belem America/Boa_Vista America/Campo_Grande America/Cuiaba America/Eirunepe America/Fortaleza America/Maceio America/Manaus America/Noronha America/Porto_Acre America/Porto_Velho America/Recife America/Rio_Branco America/Santarem America/Sao_Paulo Brazil/Acre Brazil/DeNoronha Brazil/East Brazil/West","BS":"America/Nassau","BT":"Asia/Thimbu Asia/Thimphu","BW":"Africa/Gaborone","BY":"Europe/Minsk","BZ":"America/Belize","CA":"America/Atikokan America/Blanc-Sablon America/Cambridge_Bay America/Coral_Harbour America/Creston America/Dawson America/Dawson_Creek America/Edmonton America/Fort_Nelson America/Glace_Bay America/Goose_Bay America/Halifax America/Inuvik America/Iqaluit America/Moncton America/Montreal America/Nipigon America/Pangnirtung America/Rainy_River America/Rankin_Inlet America/Regina America/Resolute America/St_Johns America/Swift_Current America/Thunder_Bay America/Toronto America/Vancouver America/Whitehorse America/Winnipeg America/Yellowknife Canada/Atlantic Canada/Central Canada/Eastern Canada/Mountain Canada/Newfoundland Canada/Pacific Canada/Saskatchewan Canada/Yukon","CC":"Indian/Cocos","CD":"Africa/Kinshasa Africa/Lubumbashi","CF":"Africa/Bangui","CG":"Africa/Brazzaville","CH":"Europe/Zurich","CI":"Africa/Abidjan","CK":"Pacific/Rarotonga","CL":"America/Coyhaique America/Punta_Arenas America/Santiago Chile/Continental Chile/EasterIsland Pacific/Easter","CM":"Africa/Douala","CN":"Asia/Chongqing Asia/Chungking Asia/Harbin Asia/Kashgar Asia/Shanghai Asia/Urumqi PRC","CO":"America/Bogota","CR":"America/Costa_Rica","CU":"America/Havana Cuba","CV":"Atlantic/Cape_Verde","CW":"America/Curacao","CX":"Indian/Christmas","CY":"Asia/Famagusta Asia/Nicosia Europe/Nicosia","CZ":"Europe/Prague","DE":"Europe/Berlin Europe/Busingen","DJ":"Africa/Djibouti","DK":"Europe/Copenhagen","DM":"America/Dominica","DO":"America/Santo_Domingo","DZ":"Africa/Algiers","EC":"America/Guayaquil Pacific/Galapagos","EE":"Europe/Tallinn","EG":"Africa/Cairo Egypt","EH":"Africa/El_Aaiun","ER":"Africa/Asmara Africa/Asmera","ES":"Africa/Ceuta Atlantic/Canary Europe/Madrid","ET":"Africa/Addis_Ababa","FI":"Europe/Helsinki","FJ":"Pacific/Fiji","FK":"Atlantic/Stanley","FM":"Pacific/Chuuk Pacific/Kosrae Pacific/Pohnpei Pacific/Ponape Pacific/Truk","FO":"Atlantic/Faeroe Atlantic/Faroe","FR":"Europe/Paris","GA":"Africa/Libreville","GB":"Europe/Belfast Europe/London GB GB-Eire","GD":"America/Grenada","GE":"Asia/Tbilisi","GF":"America/Cayenne","GG":"Europe/Guernsey","GH":"Africa/Accra","GI":"Europe/Gibraltar","GL":"America/Danmarkshavn America/Godthab America/Nuuk America/Scoresbysund America/Thule","GM":"Africa/Banjul","GN":"Africa/Conakry","GP":"America/Guadeloupe","GQ":"Africa/Malabo","GR":"Europe/Athens","GS":"Atlantic/South_Georgia","GT":"America/Guatemala","GU":"Pacific/Guam","GW":"Africa/Bissau","GY":"America/Guyana","HK":"Asia/Hong_Kong Hongkong","HN":"America/Tegucigalpa","HR":"Europe/Zagreb","HT":"America/Port-au-Prince","HU":"Europe/Budapest","ID":"Asia/Jakarta Asia/Jayapura Asia/Makassar Asia/Pontianak Asia/Ujung_Pandang","IE":"Eire Europe/Dublin","IL":"Asia/Jerusalem Asia/Tel_Aviv Israel","IM":"Europe/Isle_of_Man","IN":"Asia/Calcutta Asia/Kolkata","IO":"Indian/Chagos","IQ":"Asia/Baghdad","IR":"Asia/Tehran Iran","IS":"Atlantic/Reykjavik Iceland","IT":"Europe/Rome","JE":"Europe/Jersey","JM":"America/Jamaica Jamaica","JO":"Asia/Amman","JP":"Asia/Tokyo Japan","KE":"Africa/Nairobi","KG":"Asia/Bishkek","KH":"Asia/Phnom_Penh","KI":"Pacific/Enderbury Pacific/Kanton Pacific/Kiritimati Pacific/Tarawa","KM":"Indian/Comoro","KN":"America/St_Kitts","KP":"Asia/Pyongyang","KR":"Asia/Seoul ROK","KW":"Asia/Kuwait","KY":"America/Cayman","KZ":"Asia/Almaty Asia/Aqtau Asia/Aqtobe Asia/Atyrau Asia/Oral Asia/Qostanay Asia/Qyzylorda","LA":"Asia/Vientiane","LB":"Asia/Beirut","LC":"America/St_Lucia","LI":"Europe/Vaduz","LK":"Asia/Colombo","LR":"Africa/Monrovia","LS":"Africa/Maseru","LT":"Europe/Vilnius","LU":"Europe/Luxembourg","LV":"Europe/Riga","LY":"Africa/Tripoli Libya","MA":"Africa/Casablanca","MC":"Europe/Monaco","MD":"Europe/Chisinau Europe/Tiraspol","ME":"Europe/Podgorica","MF":"America/Marigot","MG":"Indian/Antananarivo","MH":"Kwajalein Pacific/Kwajalein Pacific/Majuro","MK":"Europe/Skopje","ML":"Africa/Bamako Africa/Timbuktu","MM":"Asia/Rangoon Asia/Yangon","MN":"Asia/Choibalsan Asia/Hovd Asia/Ulaanbaatar Asia/Ulan_Bator","MO":"Asia/Macao Asia/Macau","MP":"Pacific/Saipan","MQ":"America/Martinique","MR":"Africa/Nouakchott","MS":"America/Montserrat","MT":"Europe/Malta","MU":"Indian/Mauritius","MV":"Indian/Maldives","MW":"Africa/Blantyre","MX":"America/Bahia_Banderas America/Cancun America/Chihuahua America/Ciudad_Juarez America/Ensenada America/Hermosillo America/Matamoros America/Mazatlan America/Merida America/Mexico_City America/Monterrey America/Ojinaga America/Santa_Isabel America/Tijuana Mexico/BajaNorte Mexico/BajaSur Mexico/General","MY":"Asia/Kuala_Lumpur Asia/Kuching","MZ":"Africa/Maputo","NA":"Africa/Windhoek","NC":"Pacific/Noumea","NE":"Africa/Niamey","NF":"Pacific/Norfolk","NG":"Africa/Lagos","NI":"America/Managua","NL":"Europe/Amsterdam","NO":"Europe/Oslo","NP":"Asia/Kathmandu Asia/Katmandu","NR":"Pacific/Nauru","NU":"Pacific/Niue","NZ":"NZ NZ-CHAT Pacific/Auckland Pacific/Chatham","OM":"Asia/Muscat","PA":"America/Panama","PE":"America/Lima","PF":"Pacific/Gambier Pacific/Marquesas Pacific/Tahiti","PG":"Pacific/Bougainville Pacific/Port_Moresby Pacific/Yap","PH":"Asia/Manila","PK":"Asia/Karachi","PL":"Europe/Warsaw Poland","PM":"America/Miquelon","PN":"Pacific/Pitcairn","PR":"America/Puerto_Rico America/Virgin","PS":"Asia/Gaza Asia/Hebron","PT":"Atlantic/Azores Atlantic/Madeira Europe/Lisbon Portugal","PW":"Pacific/Palau","PY":"America/Asuncion","QA":"Asia/Qatar","RE":"Indian/Reunion","RO":"Europe/Bucharest","RS":"Europe/Belgrade","RU":"Asia/Anadyr Asia/Barnaul Asia/Chita Asia/Irkutsk Asia/Kamchatka Asia/Khandyga Asia/Krasnoyarsk Asia/Magadan Asia/Novokuznetsk Asia/Novosibirsk Asia/Omsk Asia/Sakhalin Asia/Srednekolymsk Asia/Tomsk Asia/Ust-Nera Asia/Vladivostok Asia/Yakutsk Asia/Yekaterinburg Europe/Astrakhan Europe/Kaliningrad Europe/Kirov Europe/Moscow Europe/Samara Europe/Saratov Europe/Ulyanovsk Europe/Volgograd W-SU","RW":"Africa/Kigali","SA":"Asia/Riyadh","SB":"Pacific/Guadalcanal","SC":"Indian/Mahe","SD":"Africa/Khartoum","SE":"Europe/Stockholm","SG":"Asia/Singapore Singapore","SH":"Atlantic/St_Helena","SI":"Europe/Ljubljana","SJ":"Arctic/Longyearbyen Atlantic/Jan_Mayen","SK":"Europe/Bratislava","SL":"Africa/Freetown","SM":"Europe/San_Marino","SN":"Africa/Dakar","SO":"Africa/Mogadishu","SR":"America/Paramaribo","SS":"Africa/Juba","ST":"Africa/Sao_Tome","SV":"America/El_Salvador","SX":"America/Lower_Princes","SY":"Asia/Damascus","SZ":"Africa/Mbabane","TC":"America/Grand_Turk","TD":"Africa/Ndjamena","TF":"Indian/Kerguelen","TG":"Africa/Lome","TH":"Asia/Bangkok","TJ":"Asia/Dushanbe","TK":"Pacific/Fakaofo","TL":"Asia/Dili","TM":"Asia/Ashgabat Asia/Ashkhabad","TN":"Africa/Tunis","TO":"Pacific/Tongatapu","TR":"Asia/Istanbul Europe/Istanbul Turkey","TT":"America/Port_of_Spain","TV":"Pacific/Funafuti","TW":"Asia/Taipei ROC","TZ":"Africa/Dar_es_Salaam","UA":"Europe/Kiev Europe/Kyiv Europe/Simferopol Europe/Uzhgorod Europe/Zaporozhye","UG":"Africa/Kampala","UM":"Pacific/Midway Pacific/Wake","US":"America/Adak America/Anchorage America/Atka America/Boise America/Chicago America/Denver America/Detroit America/Fort_Wayne America/Indiana/Indianapolis America/Indiana/Knox America/Indiana/Marengo America/Indiana/Petersburg America/Indiana/Tell_City America/Indiana/Vevay America/Indiana/Vincennes America/Indiana/Winamac America/Indianapolis America/Juneau America/Kentucky/Louisville America/Kentucky/Monticello America/Knox_IN America/Los_Angeles America/Louisville America/Menominee America/Metlakatla America/New_York America/Nome America/North_Dakota/Beulah America/North_Dakota/Center America/North_Dakota/New_Salem America/Phoenix America/Shiprock America/Sitka America/Yakutat Navajo Pacific/Honolulu Pacific/Johnston US/Alaska US/Aleutian US/Arizona US/Central US/East-Indiana US/Eastern US/Hawaii US/Indiana-Starke US/Michigan US/Mountain US/Pacific","UY":"America/Montevideo","UZ":"Asia/Samarkand Asia/Tashkent","VA":"Europe/Vatican","VC":"America/St_Vincent","VE":"America/Caracas","VG":"America/Tortola","VI":"America/St_Thomas","VN":"Asia/Ho_Chi_Minh Asia/Saigon","VU":"Pacific/Efate","WF":"Pacific/Wallis","WS":"Pacific/Apia","YE":"Asia/Aden","YT":"Indian/Mayotte","ZA":"Africa/Johannesburg","ZM":"Africa/Lusaka","ZW":"Africa/Harare"},MONTH=30*864e5;
+ function country(){try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone;for(const c in ZONES)if((' '+ZONES[c]+' ').includes(' '+z+' '))return c}catch(e){}return'unknown'}
+ const regions=(()=>{try{return new Intl.DisplayNames(['en'],{type:'region'})}catch(e){return null}})(),
+  cname=c=>{try{return({HK:'Hong Kong',MO:'Macao',MM:'Myanmar',PS:'Palestine'})[c]||(regions?regions.of(c):c)}catch(e){return c}},
+  flag=c=>/^[A-Z]{2}$/.test(c)?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):'';
+ const used={touch:0,mouse:0,pen:0,keyboard:0};let where='unknown';
+ addEventListener('pointerdown',e=>{if(state==='play'&&e.pointerType in used)used[e.pointerType]++},true);
+ addEventListener('keydown',e=>{if(state==='play'&&!e.repeat)used.keyboard++},true);
+ function context(){const coarse=matchMedia('(pointer:coarse)').matches,[w,h]=viewSize(),top=Object.keys(used).sort((a,b)=>used[b]-used[a])[0];
+  return{country:where,device:!coarse?'computer':Math.min(screen.width,screen.height)<600?'phone':'tablet',orientation:w>h?'landscape':'upright',input:used[top]?top:'unknown',['screen']:Math.round(w)+'x'+Math.round(h)}}
+ {const s0=startRun;startRun=function(){for(const k in used)used[k]=0;where=country();return s0.apply(null,arguments)}}
  const nickKey=s=>s.toLowerCase().replace(/[ _-]+/g,' ');
  // ---- game-over card: callsign, submit, result
  const panel=el('div',{id:'subm'},'<h3>Global leaderboard</h3>'+
@@ -2480,7 +2502,7 @@ const BOARD=(()=>{
  for(const t of['pointerdown','click'])panel.addEventListener(t,e=>e.stopPropagation());
  // wait_ms: how long the report card was open before Submit, so the server clock can be turned back to the launch time
  function payload(run,nick){const c={};for(const k in run.c)c[k]=run.c[k];c.player=nick;const end=run.e[run.e.length-1][0];
-  return{v:1,nickname:nick,wait_ms:Math.max(0,Math.min(864e5,Math.round(Date.now()-end))),run:{id:run.id,c,e:run.e.map(x=>[Math.max(0,Math.round(x[0]-run.t)),x[1],x[2]])}}}
+  return{v:1,nickname:nick,wait_ms:Math.max(0,Math.min(MONTH,Math.round(Date.now()-end))),run:{id:run.id,c,e:run.e.map(x=>[Math.max(0,Math.round(x[0]-run.t)),x[1],x[2]])}}}
  function paint(){const run=LOG.last,r=run&&done[run.id];
   inp.value=pilot;$('claim').hidden=!r;inp.disabled=!!r||busy;send.disabled=busy||!!r||!open||!run||run.c.final_score<1;
   send.textContent=busy?'Transmitting…':r?'Submitted':'Submit score';
@@ -2516,34 +2538,63 @@ const BOARD=(()=>{
  async function submit(){const run=LOG.last;if(busy||!open||!run||done[run.id]||run.c.final_score<1)return;
   syncName();const why=nickProblem(pilot);if(why){note.textContent=why;inp.focus();return}
   busy=true;paint();jokeN=(run.id.charCodeAt(0)+run.id.charCodeAt(5))%JOKES.length;uplink(true,run.c.final_score);
-  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),45000);let r=null,err='';
-  try{const res=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload(run,pilot)),redirect:'follow',credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal});
-   r=await res.json()}catch(e){err='Could not reach the leaderboard. Check your connection and try again: this run stays here until you fly again.'}
-  clearTimeout(to);busy=false;uplink(false);
-  if(r&&r.ok){done[run.id]=r;if(r.top)cache={at:Date.now(),data:r};paint();showResult(r)}
-  else{paint();note.textContent=err||(r&&r.error==='rejected'&&/nickname/.test(r.message||'')?'That callsign is not available. Pick another.':r&&r.message&&r.error!=='rejected'?r.message:'The leaderboard did not accept this run.')}}
+  const r=await post(run);let err=r?'':'Could not reach the leaderboard. Check your connection and try again. Your best unsent run is kept on this device.';
+  busy=false;uplink(false);
+  if(r&&r.ok){done[run.id]=r;if(r.top)cache={at:Date.now(),data:r};dropSaved(run);paint();showResult(r);paintSaved()}
+  else{paint();note.textContent=err||why_(r)}}
+ const why_=r=>r.error==='rejected'&&/nickname/.test(r.message||'')?'That callsign is not available. Pick another.':r.message&&r.error!=='rejected'?r.message:'The leaderboard did not accept this run.';
+ async function post(run){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),45000);
+  try{const res=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload(run,pilot)),redirect:'follow',credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal});return await res.json()}catch(e){return null}finally{clearTimeout(to)}}
  send.addEventListener('click',submit);
  $('savecard').addEventListener('click',async()=>{const n=$('cardnote');if(!cardBlob){n.textContent='The card is still being drawn. Try again in a second.';return}
   const name='rocks-and-reasons-receipt-'+$('rcode').textContent+'.png';
   try{const f=new File([cardBlob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});n.textContent='Choose "Save Image" to keep it on this device.';return}}catch(e){if(e&&e.name==='AbortError'){n.textContent='';return}}
   const a=el('a',{href:cardUrl,download:name});document.body.appendChild(a);a.click();a.remove();n.textContent='Saved to your downloads. You can also press and hold the picture.'});
- {const g0=gameOver;gameOver=function(){const r=g0.apply(null,arguments);busy=false;paint();return r}}
+ {const g0=gameOver;gameOver=function(){const r=g0.apply(null,arguments);busy=false;const run=LOG.last;if(run&&!run.c.device){Object.assign(run.c,context());keep(run)}paint();paintSaved();return r}}
+
+ // ---- reminder: the best run that was never submitted stays on this device (30 days, this version only)
+ function saved(){const x=LS.get('unsent',null);if(!x||!x.id||!x.c||!Array.isArray(x.e)||x.c.game_version!==LOG.version||Date.now()-x.t>MONTH)return null;return x}
+ function keep(run){const s=saved(),n=run.c.final_score;if(n<1||(s&&s.c.final_score>=n)||n<=LS.get('sentbest',0))return;LS.set('unsent',{id:run.id,t:run.t,c:run.c,e:run.e})}
+ // a sent run clears the reminder when it is that run, or when it scored at least as much
+ function dropSaved(run){LS.set('sentbest',Math.max(LS.get('sentbest',0),run.c.final_score));const s=saved();if(s&&(s.id===run.id||s.c.final_score<=run.c.final_score))LS.set('unsent',null)}
+ const rem=el('div',{id:'unsent',hidden:''},'<p id="untext"></p><div><button type="button" class="ghost" id="unsend">Submit it</button><button type="button" class="link" id="undrop">Dismiss</button></div><p class="small" id="unnote" aria-live="polite"></p>');
+ for(const t of['pointerdown','click','keydown'])rem.addEventListener(t,e=>e.stopPropagation());
+ let sending=false;
+ function paintSaved(){if(sending)return;const s=saved(),over=state==='over',here=over&&LOG.last&&s&&s.id===LOG.last.id;
+  if(over)panel.insertAdjacentElement('afterend',rem);else $('go').insertAdjacentElement('afterend',rem);
+  rem.hidden=!open||!s||here;if(rem.hidden)return;
+  $('untext').textContent='Your best unsent run: '+s.c.final_score+' points. Put it on the leaderboard?';$('unsend').hidden=$('undrop').hidden=false;$('unsend').disabled=false;$('unsend').textContent='Submit your '+s.c.final_score;$('unnote').textContent=NOTE}
+ async function sendSaved(){const run=saved();if(!run||busy||sending)return;const f=$(state==='over'?'nick2':'pname');setPilot(f.value);
+  const why=nickProblem(pilot);if(why){$('unnote').textContent=why;f.focus();return}
+  sending=busy=true;paint();$('unsend').disabled=true;$('unsend').textContent='Transmitting…';const r=await post(run);sending=busy=false;
+  if(r&&r.ok){done[run.id]=r;if(r.top)cache={at:Date.now(),data:r};dropSaved(run);
+   try{const list=LS.get('claims',[]);if(!list.some(x=>x.code===r.receipt)){list.push({code:r.receipt,nick:r.nickname,score:r.score,date:String(r.at).slice(0,10)});LS.set('claims',list.slice(-20))}}catch(e){}
+   $('untext').textContent=r.listed?r.score+' points are on the leaderboard'+(r.rank?': rank '+r.rank+' of '+r.players:'')+'.':'Received. Not listed yet: this run is held for a manual check.';
+   $('unsend').hidden=$('undrop').hidden=true;$('unnote').textContent='Receipt '+r.receipt+'. Keep it: it proves this score is yours.';top5()}
+  else{$('unsend').disabled=false;$('unsend').textContent='Try again';$('unnote').textContent=r?why_(r):'Could not reach the leaderboard. The run stays on this device.'}
+  paint()}
 
  // ---- leaderboard card
- const ov=el('div',{class:'ov',id:'boardov'},'<div class="card" role="dialog" aria-labelledby="btitle"><div class="eyebrow">Top 100 · best run per callsign</div><h2 id="btitle">Leaderboard</h2><p class="small" id="bnote" aria-live="polite"></p><ol id="blist"></ol><button type="button" class="big" id="bclose">Back</button></div>');
+ const ov=el('div',{class:'ov',id:'boardov'},'<div class="card" role="dialog" aria-labelledby="btitle"><div class="eyebrow" id="bkind"></div><h2 id="btitle">Leaderboard</h2><div id="btabs"><button type="button" id="tabp" aria-pressed="true">Pilots</button><button type="button" id="tabc" aria-pressed="false">Countries</button></div><p class="small" id="bnote" aria-live="polite"></p><ol id="blist"></ol><button type="button" class="big" id="bclose">Back</button></div>');
  document.body.appendChild(ov);
- let cache=null,opener=null;
- function render(d){const me=pilot?nickKey(pilot):'',ol=$('blist');ol.replaceChildren();
+ let cache=null,opener=null,tab='p';
+ const pts=n=>Number(n).toLocaleString('en-US');
+ function pick(t){tab=t;$('tabp').setAttribute('aria-pressed',t==='p');$('tabc').setAttribute('aria-pressed',t==='c');$('bkind').textContent=t==='p'?'Top 100 · best run per callsign':'All points added up · country from time zone';if(cache)render(cache.data)}
+ function render(d){if(tab==='c')return renderC(d);const me=pilot?nickKey(pilot):'',ol=$('blist');ol.replaceChildren();
   d.top.forEach((x,i)=>{const li=el('li');if(me&&nickKey(String(x.n))===me)li.className='me';
    const a=el('i'),b=el('span'),c=el('b'),e=el('em');a.textContent=i+1;b.textContent=x.n;c.textContent=x.s;e.textContent=x.l>9?'OT':'L'+x.l;li.append(a,b,c,e);ol.appendChild(li)});
   $('bnote').textContent=d.top.length?d.players+(d.players===1?' pilot':' pilots')+' so far.':'No runs yet. Be the first.'}
+ function renderC(d){const ol=$('blist'),mine=country(),list=d.countries||[];ol.replaceChildren();
+  list.forEach((x,i)=>{const li=el('li',{class:'co'+(x.c===mine?' me':'')});const a=el('i'),b=el('span'),c=el('b'),e=el('em');a.textContent=i+1;b.textContent=(flag(x.c)+' '+cname(x.c)).trim();c.textContent=pts(x.s);e.textContent=x.r+(x.r===1?' run':' runs');li.append(a,b,c,e);ol.appendChild(li)});
+  $('bnote').textContent=list.length?'Every submitted run adds its points to the country it was flown in.':'No country has points yet. Be the first.'}
  async function fetchTop(){const res=await fetch(URL_+'?a=top',{redirect:'follow',credentials:'omit',referrerPolicy:'no-referrer'}),d=await res.json();if(!d.ok)throw 0;cache={at:Date.now(),data:d};return d}
  async function load(){if(!open){$('bnote').textContent='The leaderboard is not open yet.';$('blist').replaceChildren();return}
   if(cache&&Date.now()-cache.at<60000){render(cache.data);return}
   $('bnote').textContent='Loading…';if(cache)render(cache.data);
   try{const d=await fetchTop();if(ov.classList.contains('on'))render(d)}
   catch(e){$('bnote').textContent=cache?'Could not refresh. Showing the last list.':'Could not load the leaderboard. Check your connection.'}}
- function show_(from){opener=from||null;ov.classList.add('on');ov.scrollTop=0;load();setTimeout(()=>{if(ov.classList.contains('on'))$('bclose').focus({preventScroll:true})},60)}
+ $('tabp').addEventListener('click',()=>pick('p'));$('tabc').addEventListener('click',()=>pick('c'));
+ function show_(from,t){opener=from||null;pick(t||'p');ov.classList.add('on');ov.scrollTop=0;load();setTimeout(()=>{if(ov.classList.contains('on'))$('bclose').focus({preventScroll:true})},60)}
  function shut(){ov.classList.remove('on');if(opener)opener.focus({preventScroll:true})}
  for(const t of['pointerdown','click'])ov.addEventListener(t,e=>e.stopPropagation());
  $('bclose').addEventListener('click',shut);
@@ -2551,19 +2602,26 @@ const BOARD=(()=>{
  $('board2').addEventListener('click',()=>show_($('board2')));
  // the leaderboard button doubles as a live "top 5" strip on the landing screen; it fills in once the list arrives
  const tb=el('button',{type:'button',id:'board'},'<span class="bh">Leaderboard<span>top 100 ▸</span></span><ol id="top5" aria-label="Top five"></ol>');$('go').insertAdjacentElement('afterend',tb);
- function top5(){const ol=$('top5');if(!cache||!cache.data||!cache.data.top){ol.replaceChildren();return}const t=cache.data.top.slice(0,5);ol.replaceChildren();
+ const tc=el('button',{type:'button',id:'boardc'},'<span class="bh">Countries<span>all points ▸</span></span><ol id="topc" aria-label="Top three countries"></ol>');tb.insertAdjacentElement('afterend',tc);
+ function topc(){const ol=$('topc'),t=(cache&&cache.data&&cache.data.countries||[]).slice(0,3),mine=country();ol.replaceChildren();
+  if(cache&&!t.length){const li=el('li',{class:'empty'});li.textContent='No country has points yet.';ol.appendChild(li)}
+  t.forEach((x,i)=>{const li=el('li');if(x.c===mine)li.className='me';const a=el('i'),b=el('span'),c=el('b');a.textContent=i+1;b.textContent=(flag(x.c)+' '+cname(x.c)).trim();c.textContent=pts(x.s);li.append(a,b,c);ol.appendChild(li)})}
+ function top5(){topc();const ol=$('top5');if(!cache||!cache.data||!cache.data.top){ol.replaceChildren();return}const t=cache.data.top.slice(0,5);ol.replaceChildren();
   if(!t.length){const li=el('li',{class:'empty'});li.textContent='No runs yet. Be the first on the board.';ol.appendChild(li);return}
   const me=pilot?nickKey(pilot):'';t.forEach((x,i)=>{const li=el('li');if(me&&nickKey(String(x.n))===me)li.className='me';const a=el('i'),b=el('span'),c=el('b');a.textContent=i+1;b.textContent=x.n;c.textContent=x.s;li.append(a,b,c);ol.appendChild(li)})}
  const refreshTop5=()=>{if(!open||(cache&&Date.now()-cache.at<60000)){top5();return}fetchTop().then(top5).catch(()=>{})};
  setTimeout(refreshTop5,400);
- {const s0=show;show=function(id){s0(id);if(id==='title')refreshTop5()}}
+ {const s0=show;show=function(id){s0(id);if(id==='title'){refreshTop5();paintSaved()}}}
  tb.addEventListener('click',e=>{e.stopPropagation();au();if(state==='title')show_(tb)});
+ tc.addEventListener('click',e=>{e.stopPropagation();au();if(state==='title')show_(tc,'c')});
  $('tstats').insertAdjacentHTML('afterend',TERMS('terms1'));
  // badge that tells this edition apart from the other versions of the game
  $('title').querySelector('.card').insertAdjacentHTML('afterbegin','<div id="gcbadge" aria-label="Global Challenge edition"><i aria-hidden="true">★</i> Global Challenge</div>');
  for(const t of['pointerdown','click','keydown'])$('terms1').addEventListener(t,e=>e.stopPropagation());
  $('terms2').addEventListener('keydown',e=>e.stopPropagation());
- paint();
+ paint();paintSaved();
+ $('unsend').addEventListener('click',sendSaved);$('undrop').addEventListener('click',()=>{const s=saved();if(s)LS.set('unsent',null);paintSaved()});
+ RR_DEBUG.v11=()=>({cd,glide,qDue,calmT,ship:{y:ship.y,vy:ship.vy},buoys:buoys.map(b=>({x:b.x,k:b.k})),sx:shipX(),gates:gates.map(g=>g.x),saved:saved(),country:country(),context:context(),startSpeed:LEVEL_SPEED[0]});
  RR_DEBUG.board=()=>({open,busy,warmed,cached:!!cache,jokes:JOKES.length,last:LOG.last?LOG.last.id:'',done:Object.assign({},done),payload:LOG.last?payload(LOG.last,pilot):null,note:note.textContent,card:()=>cardBlob,on:ov.classList.contains('on')});
  RR_DEBUG.rail=()=>rails()?{mode,side:M.side,lane:M.lane,count:M.count,period:M.period,clock:M.clock}:null;
  RR_DEBUG.gate=()=>{const sx=shipX();let g=null;for(const o of gates)if(o.x+9>=sx&&(!g||o.x<g.x))g=o;return{y:ship.y,vy:ship.vy,dx:g?g.x-sx:null,gy:g?g.gy:null,lives,level,flightT}};

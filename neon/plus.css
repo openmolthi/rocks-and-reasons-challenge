@@ -162,8 +162,8 @@ body[data-mode=trail][data-phase=play] #tboost,body[data-mode=trail][data-phase=
 @media(prefers-reduced-motion:reduce){#award{display:none}}
 
 /* practice menu (2026-12-25p): a button on the title card and a list of rounds and bosses to start without points */
-#board{display:block;width:min(100%,385px);min-height:46px;margin-top:8px;border-radius:11px;border:1px solid #565f99;background:#0b1031c4;color:#e5e9ff;font:700 13px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
-#board span{margin-left:10px;color:#ffd65e;font-size:10px;letter-spacing:.1em}
+#board,#boardc{display:block;width:min(100%,385px);min-height:46px;margin-top:8px;border-radius:11px;border:1px solid #565f99;background:#0b1031c4;color:#e5e9ff;font:700 13px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+#board span,#boardc span{margin-left:10px;color:#ffd65e;font-size:10px;letter-spacing:.1em}
 #boardov{z-index:6;background:#040622f2}
 #boardov .card{text-align:center;max-width:460px}
 #boardov .eyebrow{font-size:15px;margin-bottom:8px;color:#ffd65e}
@@ -179,8 +179,8 @@ body[data-mode=trail][data-phase=play] #tboost,body[data-mode=trail][data-phase=
 .prgrid button:active{background:#1b2466}
 #prback{display:block;margin:12px auto 0;min-height:44px;padding:0 18px}
 body[data-practice="1"] #best{color:#ffd65e;letter-spacing:.08em;text-transform:uppercase}
-@media(max-aspect-ratio:1/1),(max-width:730px) and (orientation:portrait){#board{margin-inline:auto}}
-@media(max-height:640px) and (orientation:landscape){#how,#board{display:inline-block;vertical-align:top;width:calc(min(100%,385px)/2 - 4px);padding:0}#board{min-height:42px;margin:5px 0 0 8px}#board span{margin-left:7px}}
+@media(max-aspect-ratio:1/1),(max-width:730px) and (orientation:portrait){#board,#boardc{margin-inline:auto}}
+@media(max-height:640px) and (orientation:landscape){#how,#board,#boardc{display:inline-block;vertical-align:top;width:calc(min(100%,385px)/2 - 4px);padding:0}#board,#boardc{min-height:42px;margin:5px 0 0 8px}#board span,#boardc span{margin-left:7px}}
 @media(max-height:560px) and (orientation:landscape){
  #boardov{padding-block:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-bottom))}
  #boardov .card{max-width:min(100%,800px);padding:10px 16px}
@@ -262,18 +262,18 @@ body[data-practice="1"] #best{color:#ffd65e;letter-spacing:.08em;text-transform:
 @media (prefers-reduced-motion:reduce){#uplink .ant i,#uplink .bar b,#subm.sending #send,#rankline.slam{animation:none}#uplink .bar b{width:100%;opacity:.6}}
 
 /* Landing screen: live top 5 inside the leaderboard button */
-#board{display:block;text-align:left}
-#board .bh{display:flex;justify-content:space-between;align-items:center}
-#top5{list-style:none;margin:0;padding:0}
-#top5:not(:empty){margin-top:8px;padding-top:6px;border-top:1px solid #414a80}
-#top5 li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 0;font:500 12px/1.2 var(--mono);letter-spacing:.04em;text-transform:none}
-#top5 li i{font-style:normal;color:#8b95c4;text-align:right}
-#top5 li:nth-child(-n+3) i{color:#ffd65e;font-weight:700}
-#top5 li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f4f7ff;text-transform:uppercase}
-#top5 li b{color:#ffd65e}
-#top5 li.me{color:#61ffce}#top5 li.me span{color:#61ffce}
-#top5 li.empty{display:block;color:#b7c4e4;font-style:italic}
-@media(max-height:640px) and (orientation:landscape){#top5 li:nth-child(n+4){display:none}}
+#board,#boardc{display:block;text-align:left}
+#board .bh,#boardc .bh{display:flex;justify-content:space-between;align-items:center}
+#top5,#topc{list-style:none;margin:0;padding:0}
+#top5:not(:empty),#topc:not(:empty){margin-top:8px;padding-top:6px;border-top:1px solid #414a80}
+#top5 li,#topc li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 0;font:500 12px/1.2 var(--mono);letter-spacing:.04em;text-transform:none}
+#top5 li i,#topc li i{font-style:normal;color:#8b95c4;text-align:right}
+#top5 li:nth-child(-n+3) i,#topc li:nth-child(-n+3) i{color:#ffd65e;font-weight:700}
+#top5 li span,#topc li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f4f7ff;text-transform:uppercase}
+#top5 li b,#topc li b{color:#ffd65e}
+#top5 li.me,#topc li.me{color:#61ffce}#top5 li.me span,#topc li.me span{color:#61ffce}
+#top5 li.empty,#topc li.empty{display:block;color:#b7c4e4;font-style:italic}
+@media(max-height:640px) and (orientation:landscape){#top5 li:nth-child(n+4),#topc li:nth-child(n+4){display:none}}
 
 /* Submit made the loudest thing on the report card: big, gold, gently pulsing while it waits to be pressed */
 #send{min-height:60px;margin-top:10px;border-radius:14px;font:normal 22px/1 var(--title);letter-spacing:.04em;text-transform:uppercase;
@@ -284,3 +284,17 @@ body[data-practice="1"] #best{color:#ffd65e;letter-spacing:.08em;text-transform:
 @keyframes submitPulse{0%,100%{box-shadow:0 0 0 0 #ffd65e99,0 6px 22px #ffb34766;transform:scale(1)}50%{box-shadow:0 0 0 10px #ffd65e00,0 6px 30px #ffb347aa;transform:scale(1.025)}}
 @media (prefers-reduced-motion:reduce){#send:not(:disabled){animation:none}}
 @media(max-height:640px) and (orientation:landscape){#send{min-height:48px;font-size:18px}}
+
+/* 1.1: country list, tabs, reminder */
+#boardc{margin-top:8px}
+#btabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 4px}
+#btabs button{min-height:44px;border-radius:10px;border:1px solid #414a80;background:#0b1031;color:#b7c4e4;font:600 13px/1 var(--mono);letter-spacing:.04em}
+#btabs button[aria-pressed=true]{background:#1b2466;border-color:#61ffce;color:#f4f7ff}
+#blist li.co{grid-template-columns:34px minmax(0,1fr) auto 58px}
+#blist li.co span,#topc li span{text-transform:none!important}
+#unsent{margin:12px 0;padding:12px 14px;border:1px solid #ffd65e88;border-radius:12px;background:#1a1638;text-align:left}
+#unsent[hidden],#unsent [hidden]{display:none!important}
+#unsent p{margin:0 0 8px}#unsent #unnote{margin:8px 0 0}
+#unsent>div{display:flex;gap:10px;align-items:center}#unsent .ghost{flex:1;margin:0}#unsent .link{width:auto;margin:0;min-height:44px}
+@media(min-width:731px) and (min-aspect-ratio:1/1){#title .card{padding-top:64px!important}}
+@media(min-width:731px) and (min-aspect-ratio:1/1) and (max-height:1000px){#top5 li:nth-child(n+4){display:none}}
