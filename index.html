@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="application-version" content="1.2.1">
+<meta name="application-version" content="1.3">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -152,7 +152,7 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 <div class="rule"><i>5</i><span>Now and then a chaos mode takes over for 18 seconds: shoot rocks, break bricks, hop lanes or slash mites.</span></div>
 <div class="rule"><i>6</i><span>Fly through buoys: <b>?</b> asks a question, <b>★</b> drops an extra, the prism repaints space. Scrape past a rock for a close-shave point.</span></div>
 <button class="big" id="go">Launch</button>
-<label class="small">Global Challenge 1.2.1 · <input type="checkbox" id="radioOn"> Ship computer reactions</label>
+<label class="small">Global Challenge 1.3 · <input type="checkbox" id="radioOn"> Ship computer reactions</label>
 <p class="small" id="tstats"></p>
 <p class="small">Global Challenge: everyone starts each run from the same conditions. After a run, pick a callsign and submit your score; only then is anything sent (that run's gameplay data, the callsign, your country, your device type and how the controls were used). The game itself works in airplane mode.</p>
 </div></div>
@@ -603,6 +603,7 @@ let best=LS.get('best',0),life=LS.get('life',{a:0,r:0}),muted=LS.get('muted',fal
 const used=new Set();
 let W,H,u,dpr,Wu;
 let lives=0,starN=0,items={bomb:0,shield:0,slow:0},slowT=0,shieldT=0,nextQ=1e9,qDue=false,lastQ=-9,calmT=0,cd=0,cdMsg='',glide=0,qMode='crash',qAct='',qPend='bonus',easeT=0,rampT=1,buoys=[],buoyT=8,palT=0,palNext=50,flashT=0,streak=0,lastR='',quipT=6,quipAt=-9,readyMsg='Tap to fly',toastT=0,toastMsg='';
+let gateHook=g=>g,cardHook=()=>pickQ(),dealHook=o=>o,dressHook=()=>{},tempo=1;const QN=QS.length;
 let state='title',score=0,rightRun=0,ship={y:50,vy:0,a:0},gates=[],stars=[],parts=[],flame=0,inv=0,crashT=0,tick=0,planetX=0,curQ=null;
 const R=(a,b)=>a+Math.random()*(b-a);
 
@@ -684,7 +685,7 @@ const CW=11;
 function makeGate(x){const gap=levelGap(),gy=R(18+gap/2,92-gap/2),top=gy-gap/2,bot=gy+gap/2,rocks=[];
  let y=top;while(y>-10){const r=R(4.6,6.6);rocks.push({dx:R(-1.5,1.5),y:y-r*.85,r,...rockShape()});if(Math.random()<.35){const r2=R(3,4.4);rocks.push({dx:R(-1,1)+(Math.random()<.5?-1:1)*4,y:y-r*1.2,r:r2,...rockShape()})}y-=r*1.35}
  y=bot;while(y<110){const r=R(4.6,6.6);rocks.push({dx:R(-1.5,1.5),y:y+r*.85,r,...rockShape()});if(Math.random()<.35){const r2=R(3,4.4);rocks.push({dx:R(-1,1)+(Math.random()<.5?-1:1)*4,y:y+r*1.2,r:r2,...rockShape()})}y+=r*1.35}
- return{x,gy,rocks,passed:false}}
+ return gateHook({x,gy,rocks,passed:false},gap)}
 const shipX=()=>Math.min(Wu*.3,32);
 const speed=()=>levelSpeed()*(slowT>0?.55:1);
 const spacing=()=>levelSpacing();
@@ -803,16 +804,16 @@ function crash(){quip('crash');state='crash';slowT=0;shieldT=0;crashT=0;SFX.cras
  const[sx,sy]=shipPos();for(let i=0;i<34;i++){const a=R(0,6.28),s=R(8,40);parts.push({x:sx,y:sy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:R(.5,1.1),c:Math.random()<.5?'#ff6b4a':Math.random()<.5?'#ffd166':'#e8f4f1'})}}
 
 function pickQ(){const wantHard=Math.random()<.3+Math.min(score,30)/100;
- let pool=QS.map((q,i)=>i).filter(i=>!used.has(i));if(!pool.length){used.clear();pool=QS.map((q,i)=>i)}
+ let pool=QS.map((q,i)=>i).filter(i=>i<QN).filter(i=>!used.has(i));if(!pool.length){used.clear();pool=QS.map((q,i)=>i).filter(i=>i<QN)}
  let fresh=pool.filter(i=>!seen.has(i));if(!fresh.length){seen=new Set([...seen].filter(i=>used.has(i)));fresh=pool.filter(i=>!seen.has(i));if(!fresh.length)fresh=pool}
  let pref=fresh.filter(i=>(QS[i][1]===2)===wantHard);if(!pref.length)pref=fresh;
  const i=pref[Math.floor(Math.random()*pref.length)];used.add(i);seen.add(i);LS.set('seen',[...seen]);return i}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}
-function askQ(mode){qMode=mode||'crash';qDue=false;lastQ=flightT;const i=pickQ(),q=QS[i];curQ=q;const opts=[q[3],...q[4]].map((t,k)=>({t,ok:k===0})).sort(()=>Math.random()-.5);
- $('qcat').textContent=CATS[q[0]];$('qhard').style.display=q[1]===2?'inline-block':'none';$('qtext').textContent=q[2];
+function askQ(mode){qMode=mode||'crash';qDue=false;lastQ=flightT;const i=cardHook(qMode),q=QS[i];curQ=q;const opts=dealHook([q[3],...q[4]].map((t,k)=>({t,ok:k===0})).sort(()=>Math.random()-.5));
+ $('qcat').textContent=CATS[q[0]];$('qhard').style.display=q[1]===2?'inline-block':'none';$('qtext').textContent=q[2];dressHook(q);
  $('risk').style.display='none';$('stamp').textContent=!practice&&!continued&&stamp==='risk'?'Silver at stake · correct wins gold':'';
  cardQuip('qquip',qBuoy?'bq':qMode==='bonus'?'ask':'cask');qBuoy=false;
- $('opts').innerHTML=opts.map((o,k)=>'<button data-ok="'+(o.ok?1:0)+'">'+esc(o.t)+'</button>').join('');
+ $('opts').innerHTML=opts.map((o,k)=>'<button'+(o.c?' class="'+o.c+'"':'')+' data-ok="'+(o.ok?1:0)+'">'+esc(o.t)+'</button>').join('');
  $('qres').textContent=qMode==='bonus'?'Bonus question: answer right to earn an extra.':lives?'Second chance: answer right to keep flying. A wrong answer costs a spare life.':'Second chance: answer right to keep flying.';$('why').classList.remove('on');$('qnext').style.display='none';
  state='quiz';show('quiz');$('quiz').scrollTop=0}
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const ok=b.dataset.ok==='1';
@@ -840,7 +841,7 @@ function gameOver(){state='over';hud();const nb=!continued&&score>best;if(nb){be
  $('ostats').textContent='';show('over');hud()}
 $('go').addEventListener('click',()=>{au();startRun()});
 $('again').addEventListener('click',()=>{au();startRun()});
-function titleStats(){$('tstats').textContent=(best?'Best score: '+best+'. ':'')+QS.length+' questions in the bank.'}
+function titleStats(){$('tstats').textContent=(best?'Best score: '+best+'. ':'')+QN+' questions in the bank.'}
 titleStats();
 
 // ---- chaos modes: short arcade-style rounds that switch in during a run ----
@@ -993,9 +994,9 @@ function update(dt){tick+=dt;const sp=(state==='play'?speed()*(mode?1:ramp()):st
  if(score>=nextChaos)return startChaos();
  if((shieldT>0||effects.Bounce)&&ship.y>99){ship.y=99;ship.vy=-40}
  const fair=inv<=0&&shieldT<=0&&slowT<=0;
- for(const g of gates){if(Math.abs(g.x-sx)>14)continue;if(g.minc===undefined){g.minc=99;g.fair=true}if(!fair)g.fair=false;for(const r of g.rocks){const dx=g.x+r.dx-sx,dy=r.y-ship.y,rr=r.r*.86+2.1,d=Math.hypot(dx,dy)-rr;if(d<g.minc)g.minc=d}}
+ for(const g of gates){if(Math.abs(g.x-sx)>14)continue;if(g.minc===undefined){g.minc=99;g.fair=true}if(!fair)g.fair=false;for(const r of g.rocks){const dx=g.x+r.dx-sx,dy=r.y-ship.y,rr=r.o===0?-99:r.r*.86+2.1,d=Math.hypot(dx,dy)-rr;if(d<g.minc)g.minc=d}}
  if(inv<=0&&shieldT<=0){if(ship.y>101)return crash();
-  for(const g of gates){if(Math.abs(g.x-sx)>14)continue;for(const r of g.rocks){const dx=g.x+r.dx-sx,dy=r.y-ship.y,rr=r.r*.86+2.1;if(dx*dx+dy*dy<rr*rr)return crash()}}}}
+  for(const g of gates){if(Math.abs(g.x-sx)>14)continue;for(const r of g.rocks){const dx=g.x+r.dx-sx,dy=r.y-ship.y,rr=r.o===0?0:r.r*.86+2.1;if(dx*dx+dy*dy<rr*rr)return crash()}}}}
 function ramp(){return .4+.6*rampT*(2-rampT)}
 
 function draw(){if(FX.on)X.clearRect(0,0,W,H);else{X.fillStyle=P.bg;X.fillRect(0,0,W,H);
@@ -1069,7 +1070,7 @@ function drawPlanet(){const px=((planetX%(Wu+60))+Wu+60)%(Wu+60)-30,cx=px*u,cy=H
  X.strokeStyle=P.pl[1];X.lineWidth=lw;for(let i=0;i<5;i++){const y=cy-r*.62+i*r*.3;X.beginPath();X.moveTo(cx-r,y+r*.12);X.lineTo(cx+r,y-r*.12);X.stroke()}
  X.restore();X.strokeStyle=P.pl[1];X.lineWidth=lw;X.beginPath();X.arc(cx,cy,r,0,6.28);X.stroke();
  ring(1.55,.85,0,3.14);ring(1.75,.6,0,3.14);ring(1.95,.35,0,3.14)}
-function drawRock(x,y,r,k){if(arcade.rock(x,y,r,k))return;X.save();X.translate(x,y);X.rotate(k.rot);const n=k.pts.length;
+function drawRock(x,y,r,k){if(k.o===0)return;if(arcade.rock(x,y,r,k))return;X.save();X.translate(x,y);X.rotate(k.rot);const n=k.pts.length;
  // the rock spins, the light does not: turn the light direction into the rock's own frame
  const c=Math.cos(-k.rot),s=Math.sin(-k.rot),lx=LIGHT[0]*c-LIGHT[1]*s,ly=LIGHT[0]*s+LIGHT[1]*c;
  const ox=[],oy=[],ix=[],iy=[];for(let i=0;i<n;i++){const a=i/n*6.283,m=k.pts[i]*r,b=a+.31,q=r*(.42+.16*k.pts[(i+3)%n]);ox.push(Math.cos(a)*m);oy.push(Math.sin(a)*m);ix.push(Math.cos(b)*q+lx*r*.1);iy.push(Math.sin(b)*q+ly*r*.1)}
@@ -1259,7 +1260,7 @@ const LOG=(()=>{
   qCtx={trigger:trig==='bonus'?'level up':trig,category:CATS[curQ[0]],difficulty:curQ[1]===2?'hard':'normal',question_id:QS.indexOf(curQ)};ev('Question asked',Object.assign({score},qCtx));return r});
  $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!qCtx)return;const ok=b.dataset.ok==='1';lastOk=ok;
   const hard=curQ[1]===2,bonus=qMode==='bonus';ev(ok?'Answer correct':'Answer wrong',Object.assign({result:ok?'correct':'wrong',answer_seconds:n1((Date.now()-asked)/1000),answer_speed:Date.now()-asked<4000?'1 - under 4 s':Date.now()-asked<10000?'2 - 4 to 10 s':'3 - over 10 s',
-   option_position:[...$('opts').children].indexOf(b)+1,streak:ok?streak+1:0,points_awarded:ok&&hard?5:0,consequence:bonus?(ok?'extra earned':'no extra'):ok?'revived':lives>0?'spare life used':'run ended',question:String(curQ[2]).slice(0,90)},qCtx))},true);
+   option_position:[...$('opts').children].filter(x=>x.offsetParent).indexOf(b)+1,streak:ok?streak+1:0,points_awarded:ok&&hard?5:0,consequence:bonus?(ok?'extra earned':'no extra'):ok?'revived':lives>0?'spare life used':'run ended',question:String(curQ[2]).slice(0,90)},qCtx))},true);
  wrap(()=>reward,f=>reward=f,(f,a)=>{const r=f.apply(null,a);ev('Reward granted',{reward:lastR,reward_source:'question or buoy',score});return r});
  wrap(()=>useItem,f=>useItem=f,(f,a)=>{if(state==='play'&&items[a[0]])ev({bomb:'Bomb used',shield:'Shield used',slow:'Slow-mo used'}[a[0]],flight());return f.apply(null,a)});
  wrap(()=>setPal,f=>setPal=f,(f,a)=>{if(a[0]!==palI&&a[0])ev('Colour switch',{palette:PALS[a[0]].n,score});return f.apply(null,a)});
@@ -1622,7 +1623,7 @@ const PLUS=(()=>{
  function musicSync(){if(!master)return;const now=A.currentTime,L=overtime()>0?10:level;
   const sc=state==='title'?'title':state==='over'?'over':state==='quiz'||state==='ease'?'quiz':mode==='retro'?'retro':mode==='rift'?'rift':mode==='boss'?'boss':mode?'dnbc':L<=3?'chill':L<=6?'chip':'dnb';
   if(sc!==MUS.scene){MUS.scene=sc;MUS.changes++;for(const d of MUS.decks)if(!d.stopAt){d.stopAt=now+XF;d.g.gain.cancelScheduledValues(now);d.g.gain.setTargetAtTime(.0001,now,XF/4)}MUS.cur=deck(sc);MUS.decks.push(MUS.cur)}
-  MUS.L=MUS.cur.L=L;MUS.cur.bpm=(sc==='title'?80:sc==='over'?70:sc==='quiz'?84:sc==='chill'?88+L*2:sc==='chip'?120+L*2:sc==='dnb'?(L>9?176:172):sc==='dnbc'?174:sc==='retro'?124:sc==='rift'?140:(M.c?M.c.bpm:112))*(slowT>0&&state==='play'?.78:1);
+  MUS.L=MUS.cur.L=L;MUS.cur.bpm=(sc==='title'?80:sc==='over'?70:sc==='quiz'?84:sc==='chill'?88+L*2:sc==='chip'?120+L*2:sc==='dnb'?(L>9?176:172):sc==='dnbc'?174:sc==='retro'?124:sc==='rift'?140:(M.c?M.c.bpm:112))*(slowT>0&&state==='play'?.78:1)*tempo;
   const lp=paused?340:state==='crash'?300:sc==='title'||sc==='quiz'?5200:sc==='over'?3600:state==='ready'?2400:slowT>0?1300:12000;
   if(lp!==MUS.lp){const down=lp<MUS.lp;MUS.lp=lp;musLP.frequency.cancelScheduledValues(now);musLP.frequency.setTargetAtTime(lp,now,down?.08:.2)}
   const vol=!pref.music||(mode==='rift'&&M.ph==='boom'&&M.distance<=40&&!M.hit)?0:(paused?.4:state==='quiz'?.7:.85)*(now<MUS.duck?.45:1);
@@ -1765,14 +1766,14 @@ const PLUS=(()=>{
   if(paused){if(k==='tab')return;if(k==='escape'||k==='p'||((k===' '||k==='enter')&&document.activeElement.tagName!=='BUTTON')){e.preventDefault();closePause()}e.stopImmediatePropagation();return}
   if((k==='p'||k==='escape')&&(state==='play'||state==='ready')){e.preventDefault();e.stopImmediatePropagation();au();openPause();return}
   if(state==='quiz'){const n=$('qnext'),open=n.style.display!=='none',i='1234'.indexOf(k)>=0?'1234'.indexOf(k):'abcd'.indexOf(k);
-   if(!open&&i>=0&&k.length===1){const b=$('opts').children[i];if(b&&!b.disabled){e.preventDefault();b.click()}}
+   if(!open&&i>=0&&k.length===1){const b=[...$('opts').children].filter(x=>x.offsetParent)[i];if(b&&!b.disabled){e.preventDefault();b.click()}}
    else if(open&&(k==='enter'||k===' ')&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();e.stopImmediatePropagation();n.click()}}},true);
 
  // ---------- questions: run recap, bank progress, and a second look at questions answered wrong
  const noSecond=false;
  let runN=LS.get('runn',0),miss=LS.get('miss',{}),got=new Set(LS.get('got',[])),runQ=[],second=false,secondN=0,pre=null;
  {const p0=pickQ;pickQ=function(){second=false;const had=new Set(seen),p=p0();if(noSecond||secondN>=2)return p;
-   const due=Object.keys(miss).map(Number).filter(i=>miss[i]<=runN&&QS[i]&&i!==p);if(!due.length)return p;
+   const due=Object.keys(miss).map(Number).filter(i=>miss[i]<=runN&&i<QN&&i!==p);if(!due.length)return p;
    const i=due[Math.floor(prnd()*due.length)];used.delete(p);if(!had.has(p))seen.delete(p);used.add(i);seen.add(i);LS.set('seen',[...seen]);second=true;secondN++;return i}}
  const tag2=el('span',{class:'tag second',id:'qsecond'},'Second look');$('qhard').insertAdjacentElement('afterend',tag2);
  {const a0=askQ;askQ=function(){const r=a0.apply(null,arguments);runQ.push({i:QS.indexOf(curQ),ok:null,second});tag2.style.display=second?'inline-block':'none';if(second)$('qquip').textContent=line('second');
@@ -1783,7 +1784,7 @@ const PLUS=(()=>{
   LS.set('got',[...got]);LS.set('miss',miss);if(pre)gained(pre);pre=null});
  const recap=el('details',{id:'recap'});
  function buildRecap(){const list=runQ.filter(q=>q.ok!=null);if(!list.length){recap.style.display='none';return}recap.style.display='';
-  const right=list.filter(q=>q.ok).length,rows=list.slice().sort((a,b)=>a.ok-b.ok).map(q=>{const d=QS[q.i];return'<li class="'+(q.ok?'ok':'no')+'"><b>'+esc(d[2])+'</b><span>'+(q.ok?'You knew it: ':'Answer: ')+esc(d[3])+'</span><em>'+esc(d[5])+'</em></li>'}).join('');
+  const right=list.filter(q=>q.ok).length,rows=list.slice().sort((a,b)=>a.ok-b.ok).map(q=>{const d=QS[q.i];return'<li class="'+(q.ok?'ok':'no')+'"><b>'+esc(d[2])+'</b><span>'+(q.ok?'You knew it: ':'Answer: ')+esc(d[6]&&d[6].show||d[3])+'</span><em>'+esc(d[5])+'</em></li>'}).join('');
   recap.innerHTML='<summary>Questions this run · '+right+' of '+list.length+' right</summary><ul>'+rows+'</ul>'+(list.length>right?'<p class="small">Missed questions come back for a second look in a later run.</p>':'');recap.open=list.length<=3}
 
  // ---------- share a run: a picture with the score, plus a sentence and the link
@@ -2461,7 +2462,7 @@ const BOARD=(()=>{
   <p><b>Scores and leaderboard.</b> Runs may be checked, held back, corrected or removed, and the leaderboard may be changed, reset or ended at any time, without notice and without giving reasons. Callsigns are not accounts and may be removed or renamed.</p>
   <p><b>No liability.</b> To the fullest extent permitted by law, the organiser is not liable for any loss or damage arising from the game or the leaderboard, including lost scores or data, errors, interruptions or downtime.</p>
   <p><b>Waiver.</b> By playing, and in particular by submitting a run, you accept these terms and waive any claim against the organiser in connection with the game, the leaderboard and any prize, as far as the law allows. If you do not agree, please do not play or submit.</p>
-  <p><b>Data.</b> Nothing about you is sent while you play. The game loads the public leaderboard when it opens and when you type a callsign; that request carries nothing about you. Submitting sends that run's gameplay data, your callsign, your country, and your device type, orientation, input method and view size. It also carries a short summary of how the controls were used (for example how long keys were held, whether presses came from a real device, and whether the page was in front), used only to sort runs onto the Pilots or the Bots board. All of it except that summary may be shown publicly and analysed or published. Pick a made-up callsign, not your real name. No email, no city or exact location, no login.</p>
+  <p><b>Data.</b> Nothing about you is sent while you play. The game loads the public leaderboard when it opens and when you type a callsign, and asks the server for a small programme for your next run (extra questions, scenery, music); these requests carry nothing about you. Submitting sends that run's gameplay data, your callsign, your country, and your device type, orientation, input method and view size. It also carries a short summary of how the controls were used (for example how long keys were held, whether presses came from a real device, whether the page was in front, and how the run dealt with its programme), used only to sort runs onto the Pilots or the Bots board. All of it except that summary may be shown publicly and analysed or published. Pick a made-up callsign, not your real name. No email, no city or exact location, no login.</p>
   <p><b>Country.</b> The country is a guess made on your device from its time zone setting. Only the country is sent, not the time zone. It can be wrong, for example when you travel or change the setting; unclear zones count as "unknown". The country leaderboard adds up the points of all submitted runs per country, just for fun.</p>
   <p><b>Bots.</b> Bots are welcome and have their own board. Tick "I'm a bot" if a script or an AI flew the run. Runs that look automated may be moved there. If you flew it yourself, tell the organiser your receipt code and it will be looked at by a person.</p>
   <p><b>Saved run.</b> Your best run that you did not submit is kept on this device for up to 30 days so you can still send it. It is not sent unless you press Submit.</p>
@@ -2494,6 +2495,32 @@ const BOARD=(()=>{
   return{v:1,trusted:G.t,synthetic:G.u,holds:G.hold.length,hold_med:med(G.hold,.5),hold_q1:med(G.hold,.25),hold_q3:med(G.hold,.75),repeats:G.rep,blurs:G.blur,hidden:G.hid,unfocused:G.away,moves:G.move,
    answers_trusted:G.ansT,answers_synthetic:G.ansU,answers_moved:G.ansM,frame_ms:med(G.fr,.5),clock_drift:Math.round((Date.now()-G.d0)-(performance.now()-G.p0)),automation:navigator.webdriver===true,native_timers:nat(Date.now)&&nat(performance.now)&&nat(requestAnimationFrame)&&nat(setTimeout)}}
  {const s0=startRun;startRun=function(){G=freshSig();for(const k in used)used[k]=0;where=country();return s0.apply(null,arguments)}}
+ // ---- programme: the control tower may send a run its own extras (questions, scenery, music). Without one the game plays its usual set.
+ let next=null,seal=null,cur=null,rec=null,slot=0,asked={},gateN=0,flown=0,fired=0,qn=0,qAt=0,at=0,plain=false,rule=null,play=null;
+ const okCls=s=>/^[a-z]\d{2}$/.test(s||'');
+ async function programme(){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000),d=await(await fetch(URL_+'?a=prog',{redirect:'follow',credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal})).json();clearTimeout(to);if(d.ok&&d.prog&&d.prog.p&&d.prog.p.q)next=d.prog}catch(e){}}
+ {const s0=startRun;startRun=function(){QS.length=QN;seal=next;cur=next&&next.p;next=null;rec=cur?{g:[],c:[],m:[],x:0}:null;slot=gateN=flown=fired=qn=0;asked={};tempo=1;play=null;plain=false;
+   if(cur&&okCls(cur.s)){if(!rule){rule=document.createElement('style');document.head.appendChild(rule)}rule.textContent='#opts .'+cur.s+'{display:none}'}programme();return s0.apply(null,arguments)}}
+ {const f0=flap;flap=function(){fired++;return f0.apply(null,arguments)}}
+ gateHook=(g,gap)=>{gateN++;g.k=0;const it=cur&&cur.r.find(x=>x[0]===gateN);if(it){g.k=it[1];g.rocks.push({dx:0,y:g.gy+it[1]*gap*.27,r:Math.min(4.6,gap*.2),...rockShape(),o:0})}return g};
+ cardHook=m=>{at=0;if(m!=='bonus'||!cur||plain)return pickQ();at=++slot;const it=cur.q[slot];let i;
+  if(it&&it.same&&asked[it.same]!==undefined)i=asked[it.same];
+  else if(it&&it.q){let a=it.a,w=it.w;if(it.n){const v=it.n==='rocks'?flown:fired,used=new Set([v]);a=String(v);w=it.w.map(f=>{let x=Math.max(0,Math.round(v*(1+f)));while(used.has(x))x++;used.add(x);return String(x)})}
+   QS.push([it.c in CATS?it.c:'w',1,String(it.q),String(a),w.map(String),String(it.y||''),{any:it.any,pic:it.pic,alt:it.alt,show:it.show||(it.n?'It was '+a:'')}]);i=QS.length-1}
+  else i=pickQ();asked[slot]=i;return i};
+ dealHook=o=>{qn++;if(cur&&okCls(cur.s)&&cur.b.includes(qn))o.unshift({t:o.find(x=>x.ok).t,ok:true,c:cur.s});return o};
+ dressHook=q=>{const x=q[6];qAt=performance.now();if(!x||!x.pic||!/^[MLHVACZ\d .-]+$/i.test(x.pic))return;
+  const d=el('div',{class:'qpic'},'<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true" focusable="false" data-name="'+esc(x.alt)+'"><path d="'+x.pic+'"/></svg>'),b=el('button',{type:'button',class:'link'},"Can't see the picture? Get another question");
+  b.addEventListener('click',e=>{e.stopPropagation();rec.c.push({slot:at,skip:1});plain=true;askQ(qMode);plain=false});d.append(b);$('qtext').append(d)};
+ addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#opts button');if(!b||b.disabled||!rec||state!=='quiz')return;
+  if(okCls(cur.s)&&b.classList.contains(cur.s)){rec.x++;e.stopImmediatePropagation();e.preventDefault();return}
+  const x=curQ[6]||{},hid=!!$('opts').querySelector('.'+cur.s);rec.c.push({slot:at,i:QS.indexOf(curQ),ok:b.dataset.ok==='1',shown:!!x.show&&b.textContent===x.show,ms:Math.round(performance.now()-qAt),n:$('opts').children.length-hid,len:curQ[2].length,b:hid?1:0});
+  if(x.any){for(const o of $('opts').children)o.dataset.ok='0';b.dataset.ok='1'}},true);
+ {const tick=()=>{requestAnimationFrame(tick);if(!cur||!rec)return;
+   for(const g of gates)if(g.passed&&!g.kr){g.kr=1;flown+=g.rocks.filter(r=>r.o!==0&&r.y>-3&&r.y<103).length;if(rec.g.length<400)rec.g.push([g.k||0,Math.round((ship.y-g.gy)*10)/10])}
+   const w=state==='play'&&!mode?cur.m.find(x=>flightT>=x[0]&&flightT<x[0]+x[1]):null;tempo=w?w[2]:1;
+   if(w&&play!==w){let on=false;try{on=!!A&&A.state==='running'&&!muted&&RR_DEBUG.plus.pref.music!==false}catch(e){}rec.m.push([Math.round(flightT*10)/10,w[2],on])}if(w)play=w};requestAnimationFrame(tick)}
+ setTimeout(programme,300);
  const nickKey=s=>s.toLowerCase().replace(/[ _-]+/g,' ');
  // ---- game-over card: callsign, submit, result
  const panel=el('div',{id:'subm'},'<h3>Global leaderboard</h3>'+
@@ -2521,7 +2548,7 @@ const BOARD=(()=>{
  for(const t of['pointerdown','click'])panel.addEventListener(t,e=>e.stopPropagation());
  // wait_ms: how long the report card was open before Submit, so the server clock can be turned back to the launch time
  function payload(run,nick){const c={};for(const k in run.c)c[k]=run.c[k];c.player=nick;const end=run.e[run.e.length-1][0];
-  return{v:1,nickname:nick,bot:!!run.bot,sig:run.sig||null,wait_ms:Math.max(0,Math.min(MONTH,Math.round(Date.now()-end))),run:{id:run.id,c,e:run.e.map(x=>[Math.max(0,Math.round(x[0]-run.t)),x[1],x[2]])}}}
+  return{v:1,nickname:nick,bot:!!run.bot,sig:run.sig||null,prog:run.prog||null,wait_ms:Math.max(0,Math.min(MONTH,Math.round(Date.now()-end))),run:{id:run.id,c,e:run.e.map(x=>[Math.max(0,Math.round(x[0]-run.t)),x[1],x[2]])}}}
  function paint(){const run=LOG.last,r=run&&done[run.id];
   inp.value=pilot;$('claim').hidden=!r;inp.disabled=botbox.disabled=!!r||busy;send.disabled=busy||!!r||!open||!run||run.c.final_score<1;
   send.textContent=busy?'Transmitting…':r?'Submitted':'Submit score';
@@ -2569,11 +2596,11 @@ const BOARD=(()=>{
   const name='rocks-and-reasons-receipt-'+$('rcode').textContent+'.png';
   try{const f=new File([cardBlob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});n.textContent='Choose "Save Image" to keep it on this device.';return}}catch(e){if(e&&e.name==='AbortError'){n.textContent='';return}}
   const a=el('a',{href:cardUrl,download:name});document.body.appendChild(a);a.click();a.remove();n.textContent='Saved to your downloads. You can also press and hold the picture.'});
- {const g0=gameOver;gameOver=function(){const r=g0.apply(null,arguments);busy=false;const run=LOG.last;if(run&&!run.c.device){Object.assign(run.c,context());run.sig=signals();run.bot=false;keep(run)}$('botbox').checked=false;paint();paintSaved();return r}}
+ {const g0=gameOver;gameOver=function(){const r=g0.apply(null,arguments);busy=false;const run=LOG.last;if(run&&!run.c.device){Object.assign(run.c,context());run.sig=signals();run.prog=cur?{p:cur,k:seal.k,x:rec}:null;run.bot=false;keep(run)}$('botbox').checked=false;paint();paintSaved();return r}}
 
  // ---- reminder: the best run that was never submitted stays on this device (30 days, this version only)
  function saved(){const x=LS.get('unsent',null);if(!x||!x.id||!x.c||!Array.isArray(x.e)||x.c.game_version!==LOG.version||Date.now()-x.t>MONTH)return null;return x}
- function keep(run){const s=saved(),n=run.c.final_score;if(n<1||(s&&s.c.final_score>=n)||n<=LS.get('sentbest',0))return;LS.set('unsent',{id:run.id,t:run.t,c:run.c,e:run.e,sig:run.sig,bot:run.bot})}
+ function keep(run){const s=saved(),n=run.c.final_score;if(n<1||(s&&s.c.final_score>=n)||n<=LS.get('sentbest',0))return;LS.set('unsent',{id:run.id,t:run.t,c:run.c,e:run.e,sig:run.sig,bot:run.bot,prog:run.prog})}
  // a sent run clears the reminder when it is that run, or when it scored at least as much
  function dropSaved(run){LS.set('sentbest',Math.max(LS.get('sentbest',0),run.c.final_score));const s=saved();if(s&&(s.id===run.id||s.c.final_score<=run.c.final_score))LS.set('unsent',null)}
  const rem=el('div',{id:'unsent',hidden:''},'<p id="untext"></p><div><button type="button" class="ghost" id="unsend">Submit it</button><button type="button" class="link" id="undrop">Dismiss</button></div><p class="small" id="unnote" aria-live="polite"></p>');
@@ -2622,7 +2649,11 @@ const BOARD=(()=>{
  // the leaderboard button doubles as a live "top 5" strip on the landing screen; it fills in once the list arrives
  const tb=el('button',{type:'button',id:'board'},'<span class="bh">Leaderboard<span>top 100 ▸</span></span><ol id="top5" aria-label="Top five"></ol>');$('go').insertAdjacentElement('afterend',tb);
  const tc=el('button',{type:'button',id:'boardc'},'<span class="bh">Countries<span>all points ▸</span></span><ol id="topc" aria-label="Top three countries"></ol>');tb.insertAdjacentElement('afterend',tc);
- function topc(){const ol=$('topc'),t=(cache&&cache.data&&cache.data.countries||[]).slice(0,3),mine=country();ol.replaceChildren();
+ // the reigning bot: one line, shown once the server sends a bots list
+ const tm=el('button',{type:'button',id:'boardb',hidden:''},'<span class="bh">Bots<span>bots only ▸</span></span><ol id="topb" aria-label="Leading bot"></ol>');tc.insertAdjacentElement('afterend',tm);
+ function topb(){const ol=$('topb'),L=cache&&cache.data&&cache.data.bots,x=L&&L[0];tm.hidden=!L;ol.replaceChildren();if(!L)return;const li=el('li',x?{}:{class:'empty'});
+  if(x){if(pilot&&nickKey(String(x.n))===nickKey(pilot))li.className='me';const a=el('i',{'aria-hidden':'true'}),b=el('span'),c=el('b'),h=el('small');a.textContent='👑';b.textContent=x.n;h.textContent=' reigning bot';b.append(h);c.textContent=x.s;li.append(a,b,c)}else li.textContent='The throne is empty. Built a bot? Send it up.';ol.appendChild(li)}
+ function topc(){topb();const ol=$('topc'),t=(cache&&cache.data&&cache.data.countries||[]).slice(0,3),mine=country();ol.replaceChildren();
   if(cache&&!t.length){const li=el('li',{class:'empty'});li.textContent='No country has points yet.';ol.appendChild(li)}
   t.forEach((x,i)=>{const li=el('li');if(x.c===mine)li.className='me';const a=el('i'),b=el('span'),c=el('b');a.textContent=i+1;b.textContent=(flag(x.c)+' '+cname(x.c)).trim();c.textContent=pts(x.s);li.append(a,b,c);ol.appendChild(li)})}
  function top5(){topc();const ol=$('top5');if(!cache||!cache.data||!cache.data.top){ol.replaceChildren();return}const t=cache.data.top.slice(0,5);ol.replaceChildren();
@@ -2633,6 +2664,7 @@ const BOARD=(()=>{
  {const s0=show;show=function(id){s0(id);if(id==='title'){refreshTop5();paintSaved()}}}
  tb.addEventListener('click',e=>{e.stopPropagation();au();if(state==='title')show_(tb)});
  tc.addEventListener('click',e=>{e.stopPropagation();au();if(state==='title')show_(tc,'c')});
+ tm.addEventListener('click',e=>{e.stopPropagation();au();if(state==='title')show_(tm,'b')});
  $('tstats').insertAdjacentHTML('afterend',TERMS('terms1'));
  // badge that tells this edition apart from the other versions of the game
  $('title').querySelector('.card').insertAdjacentHTML('afterbegin','<div id="gcbadge" aria-label="Global Challenge edition"><i aria-hidden="true">★</i> Global Challenge</div>');
