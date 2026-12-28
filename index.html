@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="application-version" content="1.3.1">
+<meta name="application-version" content="1.4">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -152,7 +152,7 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 <div class="rule"><i>5</i><span>Now and then a chaos mode takes over for 18 seconds: shoot rocks, break bricks, hop lanes or slash mites.</span></div>
 <div class="rule"><i>6</i><span>Fly through buoys: <b>?</b> asks a question, <b>★</b> drops an extra, the prism repaints space. Scrape past a rock for a close-shave point.</span></div>
 <button class="big" id="go">Launch</button>
-<label class="small">Global Challenge 1.3.1 · <input type="checkbox" id="radioOn"> Ship computer reactions</label>
+<label class="small">Global Challenge 1.4 · <input type="checkbox" id="radioOn"> Ship computer reactions</label>
 <p class="small" id="tstats"></p>
 <p class="small">Global Challenge: everyone starts each run from the same conditions. After a run, pick a callsign and submit your score; only then is anything sent (that run's gameplay data, the callsign, your country, your device type and how the controls were used). The game itself works in airplane mode.</p>
 </div></div>
@@ -2464,8 +2464,9 @@ const BOARD=(()=>{
   <p><b>Scores and leaderboard.</b> Runs may be checked, held back, corrected or removed, and the leaderboard may be changed, reset or ended at any time, without notice and without giving reasons. Callsigns are not accounts and may be removed or renamed.</p>
   <p><b>No liability.</b> To the fullest extent permitted by law, the organiser is not liable for any loss or damage arising from the game or the leaderboard, including lost scores or data, errors, interruptions or downtime.</p>
   <p><b>Waiver.</b> By playing, and in particular by submitting a run, you accept these terms and waive any claim against the organiser in connection with the game, the leaderboard and any prize, as far as the law allows. If you do not agree, please do not play or submit.</p>
-  <p><b>Data.</b> Nothing about you is sent while you play. The game loads the public leaderboard when it opens and when you type a callsign, and asks the server for a small programme for your next run (extra questions, scenery, music); these requests carry nothing about you. Submitting sends that run's gameplay data, your callsign, your country, and your device type, orientation, input method and view size. It also carries a short summary of how the controls were used (for example how long keys were held, whether presses came from a real device, whether the page was in front, and how the run dealt with its programme), used only to sort runs onto the Pilots or the Bots board. All of it except that summary may be shown publicly and analysed or published. Pick a made-up callsign, not your real name. No email, no city or exact location, no login.</p>
-  <p><b>Country.</b> The country is a guess made on your device from its time zone setting. Only the country is sent, not the time zone. It can be wrong, for example when you travel or change the setting; unclear zones count as "unknown". The country leaderboard adds up the points of all submitted runs per country, just for fun.</p>
+  <p><b>Data.</b> Nothing about you is sent while you play. The game loads the public leaderboard when it opens and when you type a callsign, and asks the server for a small programme for your next run (extra questions, scenery, music); these requests carry nothing about you. Submitting sends that run's gameplay data, your callsign, your country, and your device type, orientation, input method and view size. It also carries a short summary of how the controls were used (for example how long keys were held, whether presses came from a real device, whether the page was in front, how smoothly the game ran, window size changes, and how the run dealt with its programme), used only to sort runs onto the Pilots or the Bots board. All of it except that summary may be shown publicly and analysed or published. Pick a made-up callsign, not your real name. No email, no city or exact location, no login.</p>
+  <p><b>Country.</b> The country is a guess made on your device from its time zone setting. Only the country is sent, not the time zone. It can be wrong, for example when you travel or change the setting; unclear zones count as "unknown". The country leaderboard adds up the points of submitted runs per country; runs being checked join later, just for fun.</p>
+  <p><b>Callsign.</b> A random key, made and kept on this device, is sent with a run so that others cannot fly under your callsign. The leaderboard stores only a scrambled form of it. It says nothing about you or your device.</p>
   <p><b>Bots.</b> Bots are welcome and have their own board. Tick "A bot flew this run" if a script or an AI flew it. Runs that look automated may be moved there. If you flew it yourself, tell the organiser your receipt code and it will be looked at by a person.</p>
   <p><b>Saved run.</b> Your best run that you did not submit is kept on this device for up to 30 days so you can still send it. It is not sent unless you press Submit.</p>
   <p><b>Independent.</b> Not sponsored by, endorsed by or associated with LinkedIn, Google or GitHub.</p></div></details>`;
@@ -2483,7 +2484,7 @@ const BOARD=(()=>{
   return{country:where,device:!coarse?'computer':Math.min(screen.width,screen.height)<600?'phone':'tablet',orientation:w>h?'landscape':'upright',input:used[top]?top:'unknown',['screen']:Math.round(w)+'x'+Math.round(h)}}
  // How the controls were used in this run: counts and a few medians, no positions, no key names, no device details.
  let G=null;const med=(a,q)=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y);return Math.round(b[Math.min(b.length-1,Math.floor(b.length*q))])};
- const freshSig=()=>({t:0,u:0,hold:[],rep:0,blur:0,hid:0,away:0,move:0,ansT:0,ansU:0,ansM:0,fr:[],d0:Date.now(),p0:performance.now(),down:new Map(),mv:0});
+ const freshSig=()=>({t:0,u:0,hold:[],rep:0,blur:0,hid:0,away:0,move:0,ansT:0,ansU:0,ansM:0,fr:[],d0:Date.now(),p0:performance.now(),down:new Map(),mv:0,real:0,ran:0,span:0,min:0,spans:0,brk:0});
  const playing=()=>G&&(state==='play'||state==='ready'||state==='quiz');
  {const dn=(e,k)=>{if(!playing())return;if(e.repeat){G.rep++;return}e.isTrusted?G.t++:G.u++;if(!document.hasFocus())G.away++;G.down.set(k,performance.now())},
    up=k=>{if(!G||!G.down.has(k))return;if(G.hold.length<400)G.hold.push(performance.now()-G.down.get(k));G.down.delete(k)};
@@ -2492,15 +2493,16 @@ const BOARD=(()=>{
   addEventListener('pointermove',e=>{if(playing()&&e.pointerType==='mouse'){G.move++;G.mv=performance.now()}},true);
   addEventListener('blur',()=>{if(playing())G.blur++});document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing())G.hid++});
   $('opts').addEventListener('click',e=>{if(!G||!e.target.closest('button'))return;e.isTrusted?G.ansT++:G.ansU++;if(performance.now()-G.mv<1500)G.ansM++},true);
-  let f0=0;const fr=n=>{if(G&&state==='play'&&f0&&G.fr.length<600)G.fr.push(n-f0);f0=n;requestAnimationFrame(fr)};requestAnimationFrame(fr)}
+  let f0=0;const fr=n=>{if(G&&state==='play'&&f0&&G.fr.length<600)G.fr.push(n-f0);if(G&&state==='play'&&f0&&n-f0<1000){G.real+=n-f0;G.ran+=Math.min(33,n-f0);if(!G.min||Wu<G.min)G.min=Wu;if(!G.span)G.span=Wu;else if(Math.abs(Wu-G.span)>G.span*.25){G.spans++;G.span=Wu}}f0=n;requestAnimationFrame(fr)};requestAnimationFrame(fr)}
  function signals(){if(!G)return null;const nat=f=>/\[native code\]/.test(Function.prototype.toString.call(f));
   return{v:1,trusted:G.t,synthetic:G.u,holds:G.hold.length,hold_med:med(G.hold,.5),hold_q1:med(G.hold,.25),hold_q3:med(G.hold,.75),repeats:G.rep,blurs:G.blur,hidden:G.hid,unfocused:G.away,moves:G.move,
-   answers_trusted:G.ansT,answers_synthetic:G.ansU,answers_moved:G.ansM,frame_ms:med(G.fr,.5),clock_drift:Math.round((Date.now()-G.d0)-(performance.now()-G.p0)),automation:navigator.webdriver===true,native_timers:nat(Date.now)&&nat(performance.now)&&nat(requestAnimationFrame)&&nat(setTimeout)}}
+   answers_trusted:G.ansT,answers_synthetic:G.ansU,answers_moved:G.ansM,frame_ms:med(G.fr,.5),pace:G.real>5000?Math.round(100*G.ran/G.real):null,span_min:G.min?Math.round(G.min*10)/10:null,spans:G.spans,breaks:G.brk,clock_drift:Math.round((Date.now()-G.d0)-(performance.now()-G.p0)),automation:navigator.webdriver===true,native_timers:nat(Date.now)&&nat(performance.now)&&nat(requestAnimationFrame)&&nat(setTimeout)}}
+ {const b0=takeBreak;takeBreak=function(){if(G)G.brk++;return b0()}}
  {const s0=startRun;startRun=function(){G=freshSig();for(const k in used)used[k]=0;where=country();return s0.apply(null,arguments)}}
  // ---- programme: the control tower may send a run its own extras (questions, scenery, music). Without one the game plays its usual set.
  let next=null,seal=null,cur=null,rec=null,slot=0,asked={},gateN=0,flown=0,fired=0,qn=0,qAt=0,at=0,plain=false,rule=null,play=null;
  const okCls=s=>/^[a-z]\d{2}$/.test(s||'');
- async function programme(){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000),d=await(await fetch(URL_+'?a=prog',{redirect:'follow',credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal})).json();clearTimeout(to);if(d.ok&&d.prog&&d.prog.p&&d.prog.p.q)next=d.prog}catch(e){}}
+ async function programme(){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000),d=await(await fetch(URL_+'?a=prog',{redirect:'follow',credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal})).json();clearTimeout(to);if(d.ok&&d.prog&&d.prog.p&&d.prog.p.q){if(state!=='title'&&state!=='over'&&!seal&&!cur){seal=d.prog;setTimeout(programme,500)}else next=d.prog}}catch(e){}}
  {const s0=startRun;startRun=function(){QS.length=QN;seal=next;cur=next&&next.p;next=null;rec=cur?{g:[],c:[],m:[],x:0}:null;slot=gateN=flown=fired=qn=0;asked={};tempo=1;play=null;plain=false;
    if(cur&&okCls(cur.s)){if(!rule){rule=document.createElement('style');document.head.appendChild(rule)}rule.textContent='#opts .'+cur.s+'{display:none}'}programme();return s0.apply(null,arguments)}}
  {const f0=flap;flap=function(){fired++;return f0.apply(null,arguments)}}
@@ -2530,7 +2532,9 @@ const BOARD=(()=>{
   '<label class="small" id="botline"><input type="checkbox" id="botbox"> 🤖 A bot flew this run <span>(own board)</span></label>'+
   '<button class="ghost" id="send" type="button">Submit score</button>'+
   '<p class="small" id="sendnote" aria-live="polite"></p>'+'<div id="uplink" hidden aria-hidden="true"><div class="ant"><i></i><i></i><i></i></div><div class="bar"><b></b></div><p id="estline"></p></div>'+TERMS('terms2')+
+  '<div id="pcode" hidden><label class="small" for="pcodein">Pilot code from your other device</label><input id="pcodein" type="text" maxlength="26" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"><button class="ghost" id="pcodego" type="button">Use this code</button></div>'+
   '<div id="claim" hidden><p id="rankline"></p><p class="small" id="rcodeline">Receipt <b id="rcode"></b></p><img id="cardimg" alt="Receipt card with callsign, score, date, version and receipt code">'+
+  '<details id="mycode" hidden><summary class="small">Your pilot code</summary><p class="small">This callsign is yours on this device. To fly under it on another device, enter this code there. Keep it to yourself.</p><p><b id="mycodev"></b></p></details>'+
   '<button class="ghost" id="savecard" type="button">Save receipt card</button><p class="small" id="cardnote" aria-live="polite"></p></div>'+
   '<button class="link" id="board2" type="button">View leaderboard</button>');
  $('again').insertAdjacentElement('beforebegin',panel);
@@ -2548,14 +2552,19 @@ const BOARD=(()=>{
  inp.addEventListener('input',syncName);inp.addEventListener('change',()=>{syncName();inp.value=pilot});
  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();syncName();inp.value=pilot;inp.blur();submit()}});
  for(const t of['pointerdown','click'])panel.addEventListener(t,e=>e.stopPropagation());
+ // The callsign key: made on this device the first time a run is sent, kept here, and shown to the pilot as the pilot code.
+ const KC='0123456789ABCDEFGHJKMNPQRSTVWXYZ',cleanKey=s=>String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/[IL]/g,'1').replace(/O/g,'0'),okKey=s=>/^[0-9A-Z]{20}$/.test(s),showKey=k=>k.match(/.{5}/g).join('-');
+ function pkey(){let k=LS.get('pkey','');if(!okKey(k)){const b=new Uint8Array(20);crypto.getRandomValues(b);k=[...b].map(x=>KC[x%32]).join('');LS.set('pkey',k)}return k}
  // wait_ms: how long the report card was open before Submit, so the server clock can be turned back to the launch time
  function payload(run,nick){const c={};for(const k in run.c)c[k]=run.c[k];c.player=nick;const end=run.e[run.e.length-1][0];
-  return{v:1,nickname:nick,bot:!!run.bot,sig:run.sig||null,prog:run.prog||null,wait_ms:Math.max(0,Math.min(MONTH,Math.round(Date.now()-end))),run:{id:run.id,c,e:run.e.map(x=>[Math.max(0,Math.round(x[0]-run.t)),x[1],x[2]])}}}
+  return{v:1,nickname:nick,key:pkey(),bot:!!run.bot,sig:run.sig||null,prog:run.prog||null,wait_ms:Math.max(0,Math.min(MONTH,Math.round(Date.now()-end))),run:{id:run.id,c,e:run.e.map(x=>[Math.max(0,Math.round(x[0]-run.t)),x[1],x[2]])}}}
  function paint(){const run=LOG.last,r=run&&done[run.id];
   inp.value=pilot;$('claim').hidden=!r;inp.disabled=botbox.disabled=!!r||busy;send.disabled=busy||!!r||!open||!run||run.c.final_score<1;
   send.textContent=busy?'Transmitting…':r?'Submitted':'Submit score';
   if(r)return;
   note.textContent=!open?'The leaderboard is not open yet. Your score still counts as your personal best.':run&&run.c.final_score<1?'Score at least one point to enter the leaderboard.':NOTE}
+ $('pcodein').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();$('pcodego').click()}});
+ $('pcodego').addEventListener('click',()=>{const k=cleanKey($('pcodein').value);if(!okKey(k)){note.textContent='A pilot code has 20 letters and digits.';return}LS.set('pkey',k);$('pcode').hidden=true;$('pcodein').value='';submit()});
  // ---- the reveal: the rank slams in; top ten gets confetti, first place the fanfare
  function reveal(r){const el_=$('rankline');el_.classList.remove('slam');void el_.offsetWidth;el_.classList.add('slam');
   try{if(r.listed&&r.rank===1){PLUS.S.best();PLUS.confetti(el_,46,['#ffd65e','#ff6188','#60eeff','#ffffff'])}
@@ -2563,7 +2572,7 @@ const BOARD=(()=>{
    else{tone(660,.12,'triangle',.06,990)}}catch(e){}}
  function showResult(r){const date=String(r.at).slice(0,10);
   $('rankline').textContent=r.listed?(r.board==='bots'?'Bots board: ':'')+(r.rank?'Rank '+r.rank+' of '+r.players+(r.best>r.score?' · your best is '+r.best:''):'On the leaderboard'):'Received. Not listed yet: this run is held for a manual check.';
-  $('rcode').textContent=r.receipt;reveal(r);note.textContent='Submitted as '+r.nickname+' on '+date+'. '+(r.board==='bots'?'This run flies on the Bots board. '+(r.declared?'Welcome aboard, machine.':'Flown by hand? Send the organiser your receipt code.'):'Keep the receipt: it proves this score is yours.');
+  $('rcode').textContent=r.receipt;$('pcode').hidden=true;$('mycode').hidden=!r.pilot;$('mycodev').textContent=r.pilot?showKey(pkey()):'';reveal(r);note.textContent='Submitted as '+r.nickname+' on '+date+'. '+(r.board==='bots'?'This run flies on the Bots board. '+(r.declared?'Welcome aboard, machine.':'Flown by hand? Send the organiser your receipt code.'):'Keep the receipt: it proves this score is yours.');
   cardBlob=null;$('cardnote').textContent='';
   PLUS.drawCard({nick:r.nickname,code:r.receipt,date,version:LOG.version,rank:r.listed?r.rank:null}).then(b=>{cardBlob=b;if(cardUrl)URL.revokeObjectURL(cardUrl);cardUrl=b?URL.createObjectURL(b):'';$('cardimg').src=cardUrl;$('cardimg').hidden=!b});
   try{const list=LS.get('claims',[]);if(!list.some(x=>x.code===r.receipt)){list.push({code:r.receipt,nick:r.nickname,score:r.score,date});LS.set('claims',list.slice(-20))}}catch(e){}}
@@ -2589,7 +2598,7 @@ const BOARD=(()=>{
   const r=await post(run);let err=r?'':'Could not reach the leaderboard. Check your connection and try again. Your best unsent run is kept on this device.';
   busy=false;uplink(false);
   if(r&&r.ok){done[run.id]=r;if(r.top)cache={at:Date.now(),data:r};dropSaved(run);paint();showResult(r);paintSaved()}
-  else{paint();note.textContent=err||why_(r)}}
+  else{paint();note.textContent=err||why_(r);$('pcode').hidden=!(r&&r.error==='callsign taken')}}
  const why_=r=>r.error==='rejected'&&/nickname/.test(r.message||'')?'That callsign is not available. Pick another.':r.message&&r.error!=='rejected'?r.message:'The leaderboard did not accept this run.';
  async function post(run){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),45000);
   try{const res=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload(run,pilot)),redirect:'follow',credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal});return await res.json()}catch(e){return null}finally{clearTimeout(to)}}
@@ -2598,7 +2607,7 @@ const BOARD=(()=>{
   const name='rocks-and-reasons-receipt-'+$('rcode').textContent+'.png';
   try{const f=new File([cardBlob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});n.textContent='Choose "Save Image" to keep it on this device.';return}}catch(e){if(e&&e.name==='AbortError'){n.textContent='';return}}
   const a=el('a',{href:cardUrl,download:name});document.body.appendChild(a);a.click();a.remove();n.textContent='Saved to your downloads. You can also press and hold the picture.'});
- {const g0=gameOver;gameOver=function(){const r=g0.apply(null,arguments);busy=false;const run=LOG.last;if(run&&!run.c.device){Object.assign(run.c,context());run.sig=signals();run.prog=cur?{p:cur,k:seal.k,x:rec}:null;run.bot=false;keep(run)}$('botbox').checked=false;paint();paintSaved();return r}}
+ {const g0=gameOver;gameOver=function(){const r=g0.apply(null,arguments);busy=false;const run=LOG.last;if(run&&!run.c.device){Object.assign(run.c,context());run.sig=signals();run.prog=cur?{p:cur,k:seal.k,x:rec}:seal?{p:seal.p,k:seal.k,late:true}:null;run.bot=false;keep(run)}$('botbox').checked=false;paint();paintSaved();return r}}
 
  // ---- reminder: the best run that was never submitted stays on this device (30 days, this version only)
  function saved(){const x=LS.get('unsent',null);if(!x||!x.id||!x.c||!Array.isArray(x.e)||x.c.game_version!==LOG.version||Date.now()-x.t>MONTH)return null;return x}
@@ -2634,7 +2643,7 @@ const BOARD=(()=>{
   $('bnote').textContent=B?(list.length?list.length+(list.length===1?' bot':' bots')+' so far. Built one? Tick "A bot flew this run" when you submit.':'No bots yet. Built one? Send it up.'):list.length?d.players+(d.players===1?' pilot':' pilots')+' so far.':'No runs yet. Be the first.'}
  function renderC(d){const ol=$('blist'),mine=country(),list=d.countries||[];ol.replaceChildren();
   list.forEach((x,i)=>{const li=el('li',{class:'co'+(x.c===mine?' me':'')});const a=el('i'),b=el('span'),c=el('b'),e=el('em');a.textContent=i+1;b.textContent=(flag(x.c)+' '+cname(x.c)).trim();c.textContent=pts(x.s);e.textContent=x.r+(x.r===1?' run':' runs');li.append(a,b,c,e);ol.appendChild(li)});
-  $('bnote').textContent=list.length?'Every submitted run adds its points to the country it was flown in.':'No country has points yet. Be the first.'}
+  $('bnote').textContent=list.length?'Submitted runs add their points to the country they were flown in.':'No country has points yet. Be the first.'}
  async function fetchTop(){const res=await fetch(URL_+'?a=top',{redirect:'follow',credentials:'omit',referrerPolicy:'no-referrer'}),d=await res.json();if(!d.ok)throw 0;cache={at:Date.now(),data:d};return d}
  async function load(){if(!open){$('bnote').textContent='The leaderboard is not open yet.';$('blist').replaceChildren();return}
   if(cache&&Date.now()-cache.at<60000){render(cache.data);return}
