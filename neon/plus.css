@@ -287,7 +287,7 @@ body[data-practice="1"] #best{color:#ffd65e;letter-spacing:.08em;text-transform:
 
 /* 1.1: country list, tabs, reminder */
 #boardc{margin-top:8px}
-#btabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 4px}
+#btabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:10px 0 4px}
 #btabs button{min-height:44px;border-radius:10px;border:1px solid #414a80;background:#0b1031;color:#b7c4e4;font:600 13px/1 var(--mono);letter-spacing:.04em}
 #btabs button[aria-pressed=true]{background:#1b2466;border-color:#61ffce;color:#f4f7ff}
 #blist li.co{grid-template-columns:34px minmax(0,1fr) auto 58px}
@@ -298,3 +298,9 @@ body[data-practice="1"] #best{color:#ffd65e;letter-spacing:.08em;text-transform:
 #unsent>div{display:flex;gap:10px;align-items:center}#unsent .ghost{flex:1;margin:0}#unsent .link{width:auto;margin:0;min-height:44px}
 @media(min-width:731px) and (min-aspect-ratio:1/1){#title .card{padding-top:64px!important}}
 @media(min-width:731px) and (min-aspect-ratio:1/1) and (max-height:1000px){#top5 li:nth-child(n+4){display:none}}
+
+/* 1.2: bots */
+#btabs [hidden]{display:none}
+#botline{display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0;cursor:pointer;min-height:32px}
+#botline input{width:18px;height:18px;margin:0;accent-color:#60eeff}
+#botline span{opacity:.75}

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="application-version" content="1.1">
+<meta name="application-version" content="1.2">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -152,9 +152,9 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 <div class="rule"><i>5</i><span>Now and then a chaos mode takes over for 18 seconds: shoot rocks, break bricks, hop lanes or slash mites.</span></div>
 <div class="rule"><i>6</i><span>Fly through buoys: <b>?</b> asks a question, <b>★</b> drops an extra, the prism repaints space. Scrape past a rock for a close-shave point.</span></div>
 <button class="big" id="go">Launch</button>
-<label class="small">Global Challenge 1.1 · <input type="checkbox" id="radioOn"> Ship computer reactions</label>
+<label class="small">Global Challenge 1.2 · <input type="checkbox" id="radioOn"> Ship computer reactions</label>
 <p class="small" id="tstats"></p>
-<p class="small">Global Challenge: everyone starts each run from the same conditions. After a run, pick a callsign and submit your score; only then is anything sent (that run's gameplay data, the callsign, your country and your device type). The game itself works in airplane mode.</p>
+<p class="small">Global Challenge: everyone starts each run from the same conditions. After a run, pick a callsign and submit your score; only then is anything sent (that run's gameplay data, the callsign, your country, your device type and how the controls were used). The game itself works in airplane mode.</p>
 </div></div>
 
 <div class="ov" id="quiz"><div class="card">
@@ -2452,7 +2452,7 @@ let bossOutcome='',bossLite=false,bossPractice=null;
 // in it, as before; event times are sent as milliseconds since launch, not as dates. Source: src/challenge.js. No Math.random.
 const BOARD=(()=>{
  const URL_='https://script.google.com/macros/s/AKfycbxnI62OZGcMVTzrmYxraA_N2i0qMAPxq0tMw0HtF6I-IxdmME6zeN26NqoRHL6_Yqfa6w/exec',open=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(URL_);
- const NOTE="Sends this run's gameplay data, your callsign, your device type and your country (guessed from your time zone). No email, no exact location.";
+ const NOTE="Sends this run's gameplay data, your callsign, your device type and your country (guessed from your time zone), plus how the controls were used, to tell bots from pilots. No email, no exact location.";
  // Terms and disclaimer: one collapsible, shown on the title card and beside Submit. Closed until the player opens it.
  const TERMS=id=>`<details class="terms" id="${id}"><summary>Terms and disclaimer</summary><div>
   <p><b>Organiser.</b> This challenge is run by Tea with Thi, with the help of Molthi ("the organiser").</p>
@@ -2461,8 +2461,9 @@ const BOARD=(()=>{
   <p><b>Scores and leaderboard.</b> Runs may be checked, held back, corrected or removed, and the leaderboard may be changed, reset or ended at any time, without notice and without giving reasons. Callsigns are not accounts and may be removed or renamed.</p>
   <p><b>No liability.</b> To the fullest extent permitted by law, the organiser is not liable for any loss or damage arising from the game or the leaderboard, including lost scores or data, errors, interruptions or downtime.</p>
   <p><b>Waiver.</b> By playing, and in particular by submitting a run, you accept these terms and waive any claim against the organiser in connection with the game, the leaderboard and any prize, as far as the law allows. If you do not agree, please do not play or submit.</p>
-  <p><b>Data.</b> Nothing about you is sent while you play. The game loads the public leaderboard when it opens and when you type a callsign; that request carries nothing about you. Submitting sends that run's gameplay data, your callsign, your country, and your device type, orientation, input method and view size. All of it may be shown publicly and analysed or published. Pick a made-up callsign, not your real name. No email, no city or exact location, no login.</p>
+  <p><b>Data.</b> Nothing about you is sent while you play. The game loads the public leaderboard when it opens and when you type a callsign; that request carries nothing about you. Submitting sends that run's gameplay data, your callsign, your country, and your device type, orientation, input method and view size. It also carries a short summary of how the controls were used (for example how long keys were held, whether presses came from a real device, and whether the page was in front), used only to sort runs onto the Pilots or the Bots board. All of it except that summary may be shown publicly and analysed or published. Pick a made-up callsign, not your real name. No email, no city or exact location, no login.</p>
   <p><b>Country.</b> The country is a guess made on your device from its time zone setting. Only the country is sent, not the time zone. It can be wrong, for example when you travel or change the setting; unclear zones count as "unknown". The country leaderboard adds up the points of all submitted runs per country, just for fun.</p>
+  <p><b>Bots.</b> Bots are welcome and have their own board. Tick "I'm a bot" if a script or an AI flew the run. Runs that look automated may be moved there. If you flew it yourself, tell the organiser your receipt code and it will be looked at by a person.</p>
   <p><b>Saved run.</b> Your best run that you did not submit is kept on this device for up to 30 days so you can still send it. It is not sent unless you press Submit.</p>
   <p><b>Independent.</b> Not sponsored by, endorsed by or associated with LinkedIn, Google or GitHub.</p></div></details>`;
  const el=(t,a,h)=>{const e=document.createElement(t);for(const k in a||{})e.setAttribute(k,a[k]);if(h!=null)e.innerHTML=h;return e};
@@ -2477,18 +2478,36 @@ const BOARD=(()=>{
  addEventListener('keydown',e=>{if(state==='play'&&!e.repeat)used.keyboard++},true);
  function context(){const coarse=matchMedia('(pointer:coarse)').matches,[w,h]=viewSize(),top=Object.keys(used).sort((a,b)=>used[b]-used[a])[0];
   return{country:where,device:!coarse?'computer':Math.min(screen.width,screen.height)<600?'phone':'tablet',orientation:w>h?'landscape':'upright',input:used[top]?top:'unknown',['screen']:Math.round(w)+'x'+Math.round(h)}}
- {const s0=startRun;startRun=function(){for(const k in used)used[k]=0;where=country();return s0.apply(null,arguments)}}
+ // How the controls were used in this run: counts and a few medians, no positions, no key names, no device details.
+ let G=null;const med=(a,q)=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y);return Math.round(b[Math.min(b.length-1,Math.floor(b.length*q))])};
+ const freshSig=()=>({t:0,u:0,hold:[],rep:0,blur:0,hid:0,away:0,move:0,ansT:0,ansU:0,ansM:0,fr:[],d0:Date.now(),p0:performance.now(),down:new Map(),mv:0});
+ const playing=()=>G&&(state==='play'||state==='ready'||state==='quiz');
+ {const dn=(e,k)=>{if(!playing())return;if(e.repeat){G.rep++;return}e.isTrusted?G.t++:G.u++;if(!document.hasFocus())G.away++;G.down.set(k,performance.now())},
+   up=k=>{if(!G||!G.down.has(k))return;if(G.hold.length<400)G.hold.push(performance.now()-G.down.get(k));G.down.delete(k)};
+  addEventListener('pointerdown',e=>dn(e,'p'+e.pointerId),true);addEventListener('keydown',e=>dn(e,e.code),true);
+  for(const n of['pointerup','pointercancel'])addEventListener(n,e=>up('p'+e.pointerId),true);addEventListener('keyup',e=>up(e.code),true);
+  addEventListener('pointermove',e=>{if(playing()&&e.pointerType==='mouse'){G.move++;G.mv=performance.now()}},true);
+  addEventListener('blur',()=>{if(playing())G.blur++});document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing())G.hid++});
+  $('opts').addEventListener('click',e=>{if(!G||!e.target.closest('button'))return;e.isTrusted?G.ansT++:G.ansU++;if(performance.now()-G.mv<1500)G.ansM++},true);
+  let f0=0;const fr=n=>{if(G&&state==='play'&&f0&&G.fr.length<600)G.fr.push(n-f0);f0=n;requestAnimationFrame(fr)};requestAnimationFrame(fr)}
+ function signals(){if(!G)return null;const nat=f=>/\[native code\]/.test(Function.prototype.toString.call(f));
+  return{v:1,trusted:G.t,synthetic:G.u,holds:G.hold.length,hold_med:med(G.hold,.5),hold_q1:med(G.hold,.25),hold_q3:med(G.hold,.75),repeats:G.rep,blurs:G.blur,hidden:G.hid,unfocused:G.away,moves:G.move,
+   answers_trusted:G.ansT,answers_synthetic:G.ansU,answers_moved:G.ansM,frame_ms:med(G.fr,.5),clock_drift:Math.round((Date.now()-G.d0)-(performance.now()-G.p0)),automation:navigator.webdriver===true,native_timers:nat(Date.now)&&nat(performance.now)&&nat(requestAnimationFrame)&&nat(setTimeout)}}
+ {const s0=startRun;startRun=function(){G=freshSig();for(const k in used)used[k]=0;where=country();return s0.apply(null,arguments)}}
  const nickKey=s=>s.toLowerCase().replace(/[ _-]+/g,' ');
  // ---- game-over card: callsign, submit, result
  const panel=el('div',{id:'subm'},'<h3>Global leaderboard</h3>'+
   '<label class="pilot" id="nickwrap"><span>Callsign</span><input id="nick2" type="text" maxlength="12" placeholder="e.g. NOVA-7" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Callsign for the leaderboard. Pick a made-up name, not your real one."></label>'+
+  '<label class="small" id="botline"><input type="checkbox" id="botbox"> I\'m a bot <span>(own board)</span></label>'+
   '<button class="ghost" id="send" type="button">Submit score</button>'+
   '<p class="small" id="sendnote" aria-live="polite"></p>'+'<div id="uplink" hidden aria-hidden="true"><div class="ant"><i></i><i></i><i></i></div><div class="bar"><b></b></div><p id="estline"></p></div>'+TERMS('terms2')+
   '<div id="claim" hidden><p id="rankline"></p><p class="small" id="rcodeline">Receipt <b id="rcode"></b></p><img id="cardimg" alt="Receipt card with callsign, score, date, version and receipt code">'+
   '<button class="ghost" id="savecard" type="button">Save receipt card</button><p class="small" id="cardnote" aria-live="polite"></p></div>'+
   '<button class="link" id="board2" type="button">View leaderboard</button>');
  $('again').insertAdjacentElement('beforebegin',panel);
- const inp=$('nick2'),send=$('send'),note=$('sendnote');
+ const inp=$('nick2'),send=$('send'),note=$('sendnote'),botbox=$('botbox');
+ botbox.addEventListener('change',()=>{const run=LOG.last;if(run){run.bot=botbox.checked;const s=saved();if(s&&s.id===run.id){s.bot=run.bot;LS.set('unsent',s)}}});
+ botbox.addEventListener('keydown',e=>e.stopPropagation());
  const done={};   // run id -> server answer, for this page visit
  let busy=false,cardBlob=null,cardUrl='';
  inp.value=pilot;
@@ -2502,9 +2521,9 @@ const BOARD=(()=>{
  for(const t of['pointerdown','click'])panel.addEventListener(t,e=>e.stopPropagation());
  // wait_ms: how long the report card was open before Submit, so the server clock can be turned back to the launch time
  function payload(run,nick){const c={};for(const k in run.c)c[k]=run.c[k];c.player=nick;const end=run.e[run.e.length-1][0];
-  return{v:1,nickname:nick,wait_ms:Math.max(0,Math.min(MONTH,Math.round(Date.now()-end))),run:{id:run.id,c,e:run.e.map(x=>[Math.max(0,Math.round(x[0]-run.t)),x[1],x[2]])}}}
+  return{v:1,nickname:nick,bot:!!run.bot,sig:run.sig||null,wait_ms:Math.max(0,Math.min(MONTH,Math.round(Date.now()-end))),run:{id:run.id,c,e:run.e.map(x=>[Math.max(0,Math.round(x[0]-run.t)),x[1],x[2]])}}}
  function paint(){const run=LOG.last,r=run&&done[run.id];
-  inp.value=pilot;$('claim').hidden=!r;inp.disabled=!!r||busy;send.disabled=busy||!!r||!open||!run||run.c.final_score<1;
+  inp.value=pilot;$('claim').hidden=!r;inp.disabled=botbox.disabled=!!r||busy;send.disabled=busy||!!r||!open||!run||run.c.final_score<1;
   send.textContent=busy?'Transmitting…':r?'Submitted':'Submit score';
   if(r)return;
   note.textContent=!open?'The leaderboard is not open yet. Your score still counts as your personal best.':run&&run.c.final_score<1?'Score at least one point to enter the leaderboard.':NOTE}
@@ -2514,8 +2533,8 @@ const BOARD=(()=>{
    else if(r.listed&&r.rank<=10){PLUS.S.sparkle();PLUS.confetti(el_,26,['#ffd65e','#60eeff','#ffffff'])}
    else{tone(660,.12,'triangle',.06,990)}}catch(e){}}
  function showResult(r){const date=String(r.at).slice(0,10);
-  $('rankline').textContent=r.listed?(r.rank?'Rank '+r.rank+' of '+r.players+(r.best>r.score?' · your best is '+r.best:''):'On the leaderboard'):'Received. Not listed yet: this run is held for a manual check.';
-  $('rcode').textContent=r.receipt;reveal(r);note.textContent='Submitted as '+r.nickname+' on '+date+'. Keep the receipt: it proves this score is yours.';
+  $('rankline').textContent=r.listed?(r.board==='bots'?'Bots board: ':'')+(r.rank?'Rank '+r.rank+' of '+r.players+(r.best>r.score?' · your best is '+r.best:''):'On the leaderboard'):'Received. Not listed yet: this run is held for a manual check.';
+  $('rcode').textContent=r.receipt;reveal(r);note.textContent='Submitted as '+r.nickname+' on '+date+'. '+(r.board==='bots'?'This run flies on the Bots board. '+(r.declared?'Welcome aboard, machine.':'Flown by hand? Send the organiser your receipt code.'):'Keep the receipt: it proves this score is yours.');
   cardBlob=null;$('cardnote').textContent='';
   PLUS.drawCard({nick:r.nickname,code:r.receipt,date,version:LOG.version,rank:r.listed?r.rank:null}).then(b=>{cardBlob=b;if(cardUrl)URL.revokeObjectURL(cardUrl);cardUrl=b?URL.createObjectURL(b):'';$('cardimg').src=cardUrl;$('cardimg').hidden=!b});
   try{const list=LS.get('claims',[]);if(!list.some(x=>x.code===r.receipt)){list.push({code:r.receipt,nick:r.nickname,score:r.score,date});LS.set('claims',list.slice(-20))}}catch(e){}}
@@ -2550,11 +2569,11 @@ const BOARD=(()=>{
   const name='rocks-and-reasons-receipt-'+$('rcode').textContent+'.png';
   try{const f=new File([cardBlob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});n.textContent='Choose "Save Image" to keep it on this device.';return}}catch(e){if(e&&e.name==='AbortError'){n.textContent='';return}}
   const a=el('a',{href:cardUrl,download:name});document.body.appendChild(a);a.click();a.remove();n.textContent='Saved to your downloads. You can also press and hold the picture.'});
- {const g0=gameOver;gameOver=function(){const r=g0.apply(null,arguments);busy=false;const run=LOG.last;if(run&&!run.c.device){Object.assign(run.c,context());keep(run)}paint();paintSaved();return r}}
+ {const g0=gameOver;gameOver=function(){const r=g0.apply(null,arguments);busy=false;const run=LOG.last;if(run&&!run.c.device){Object.assign(run.c,context());run.sig=signals();run.bot=false;keep(run)}$('botbox').checked=false;paint();paintSaved();return r}}
 
  // ---- reminder: the best run that was never submitted stays on this device (30 days, this version only)
  function saved(){const x=LS.get('unsent',null);if(!x||!x.id||!x.c||!Array.isArray(x.e)||x.c.game_version!==LOG.version||Date.now()-x.t>MONTH)return null;return x}
- function keep(run){const s=saved(),n=run.c.final_score;if(n<1||(s&&s.c.final_score>=n)||n<=LS.get('sentbest',0))return;LS.set('unsent',{id:run.id,t:run.t,c:run.c,e:run.e})}
+ function keep(run){const s=saved(),n=run.c.final_score;if(n<1||(s&&s.c.final_score>=n)||n<=LS.get('sentbest',0))return;LS.set('unsent',{id:run.id,t:run.t,c:run.c,e:run.e,sig:run.sig,bot:run.bot})}
  // a sent run clears the reminder when it is that run, or when it scored at least as much
  function dropSaved(run){LS.set('sentbest',Math.max(LS.get('sentbest',0),run.c.final_score));const s=saved();if(s&&(s.id===run.id||s.c.final_score<=run.c.final_score))LS.set('unsent',null)}
  const rem=el('div',{id:'unsent',hidden:''},'<p id="untext"></p><div><button type="button" class="ghost" id="unsend">Submit it</button><button type="button" class="link" id="undrop">Dismiss</button></div><p class="small" id="unnote" aria-live="polite"></p>');
@@ -2569,21 +2588,21 @@ const BOARD=(()=>{
   sending=busy=true;paint();$('unsend').disabled=true;$('unsend').textContent='Transmitting…';const r=await post(run);sending=busy=false;
   if(r&&r.ok){done[run.id]=r;if(r.top)cache={at:Date.now(),data:r};dropSaved(run);
    try{const list=LS.get('claims',[]);if(!list.some(x=>x.code===r.receipt)){list.push({code:r.receipt,nick:r.nickname,score:r.score,date:String(r.at).slice(0,10)});LS.set('claims',list.slice(-20))}}catch(e){}
-   $('untext').textContent=r.listed?r.score+' points are on the leaderboard'+(r.rank?': rank '+r.rank+' of '+r.players:'')+'.':'Received. Not listed yet: this run is held for a manual check.';
+   $('untext').textContent=r.listed?r.score+' points are on the '+(r.board==='bots'?'Bots board':'leaderboard')+(r.rank?': rank '+r.rank+' of '+r.players:'')+'.':'Received. Not listed yet: this run is held for a manual check.';
    $('unsend').hidden=$('undrop').hidden=true;$('unnote').textContent='Receipt '+r.receipt+'. Keep it: it proves this score is yours.';top5()}
   else{$('unsend').disabled=false;$('unsend').textContent='Try again';$('unnote').textContent=r?why_(r):'Could not reach the leaderboard. The run stays on this device.'}
   paint()}
 
  // ---- leaderboard card
- const ov=el('div',{class:'ov',id:'boardov'},'<div class="card" role="dialog" aria-labelledby="btitle"><div class="eyebrow" id="bkind"></div><h2 id="btitle">Leaderboard</h2><div id="btabs"><button type="button" id="tabp" aria-pressed="true">Pilots</button><button type="button" id="tabc" aria-pressed="false">Countries</button></div><p class="small" id="bnote" aria-live="polite"></p><ol id="blist"></ol><button type="button" class="big" id="bclose">Back</button></div>');
+ const ov=el('div',{class:'ov',id:'boardov'},'<div class="card" role="dialog" aria-labelledby="btitle"><div class="eyebrow" id="bkind"></div><h2 id="btitle">Leaderboard</h2><div id="btabs"><button type="button" id="tabp" aria-pressed="true">Pilots</button><button type="button" id="tabc" aria-pressed="false">Countries</button><button type="button" id="tabb" aria-pressed="false" hidden>Bots</button></div><p class="small" id="bnote" aria-live="polite"></p><ol id="blist"></ol><button type="button" class="big" id="bclose">Back</button></div>');
  document.body.appendChild(ov);
  let cache=null,opener=null,tab='p';
  const pts=n=>Number(n).toLocaleString('en-US');
- function pick(t){tab=t;$('tabp').setAttribute('aria-pressed',t==='p');$('tabc').setAttribute('aria-pressed',t==='c');$('bkind').textContent=t==='p'?'Top 100 · best run per callsign':'All points added up · country from time zone';if(cache)render(cache.data)}
- function render(d){if(tab==='c')return renderC(d);const me=pilot?nickKey(pilot):'',ol=$('blist');ol.replaceChildren();
-  d.top.forEach((x,i)=>{const li=el('li');if(me&&nickKey(String(x.n))===me)li.className='me';
+ function pick(t){tab=t;$('tabp').setAttribute('aria-pressed',t==='p');$('tabc').setAttribute('aria-pressed',t==='c');$('tabb').setAttribute('aria-pressed',t==='b');$('bkind').textContent=t==='b'?'Scripts and AIs · best run per callsign':t==='p'?'Top 100 · best run per callsign':'All points added up · country from time zone';if(cache)render(cache.data)}
+ function render(d){$('tabb').hidden=!d.bots;if(tab==='b'&&!d.bots)return pick('p');if(tab==='c')return renderC(d);const me=pilot?nickKey(pilot):'',ol=$('blist'),B=tab==='b',list=B?d.bots:d.top;ol.replaceChildren();
+  list.forEach((x,i)=>{const li=el('li');if(me&&nickKey(String(x.n))===me)li.className='me';
    const a=el('i'),b=el('span'),c=el('b'),e=el('em');a.textContent=i+1;b.textContent=x.n;c.textContent=x.s;e.textContent=x.l>9?'OT':'L'+x.l;li.append(a,b,c,e);ol.appendChild(li)});
-  $('bnote').textContent=d.top.length?d.players+(d.players===1?' pilot':' pilots')+' so far.':'No runs yet. Be the first.'}
+  $('bnote').textContent=B?(list.length?list.length+(list.length===1?' bot':' bots')+' so far. Built one? Tick "I\'m a bot" when you submit.':'No bots yet. Built one? Send it up.'):list.length?d.players+(d.players===1?' pilot':' pilots')+' so far.':'No runs yet. Be the first.'}
  function renderC(d){const ol=$('blist'),mine=country(),list=d.countries||[];ol.replaceChildren();
   list.forEach((x,i)=>{const li=el('li',{class:'co'+(x.c===mine?' me':'')});const a=el('i'),b=el('span'),c=el('b'),e=el('em');a.textContent=i+1;b.textContent=(flag(x.c)+' '+cname(x.c)).trim();c.textContent=pts(x.s);e.textContent=x.r+(x.r===1?' run':' runs');li.append(a,b,c,e);ol.appendChild(li)});
   $('bnote').textContent=list.length?'Every submitted run adds its points to the country it was flown in.':'No country has points yet. Be the first.'}
@@ -2593,7 +2612,7 @@ const BOARD=(()=>{
   $('bnote').textContent='Loading…';if(cache)render(cache.data);
   try{const d=await fetchTop();if(ov.classList.contains('on'))render(d)}
   catch(e){$('bnote').textContent=cache?'Could not refresh. Showing the last list.':'Could not load the leaderboard. Check your connection.'}}
- $('tabp').addEventListener('click',()=>pick('p'));$('tabc').addEventListener('click',()=>pick('c'));
+ $('tabp').addEventListener('click',()=>pick('p'));$('tabc').addEventListener('click',()=>pick('c'));$('tabb').addEventListener('click',()=>pick('b'));
  function show_(from,t){opener=from||null;pick(t||'p');ov.classList.add('on');ov.scrollTop=0;load();setTimeout(()=>{if(ov.classList.contains('on'))$('bclose').focus({preventScroll:true})},60)}
  function shut(){ov.classList.remove('on');if(opener)opener.focus({preventScroll:true})}
  for(const t of['pointerdown','click'])ov.addEventListener(t,e=>e.stopPropagation());
