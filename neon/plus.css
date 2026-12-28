@@ -312,3 +312,4 @@ body[data-practice="1"] #best{color:#ffd65e;letter-spacing:.08em;text-transform:
 #topb small{font-size:10px;color:#9aa6d6;letter-spacing:.04em}
 #topb li i{font-size:12px}
 @media(min-width:731px) and (min-aspect-ratio:1/1) and (max-height:1000px){#boardc,#boardb{display:inline-block;vertical-align:top;width:calc(min(100%,385px)/2 - 4px);min-height:0}#boardb{margin-left:8px}#boardc .bh span,#boardb .bh span{font-size:0;margin-left:0}#boardc .bh span::after,#boardb .bh span::after{content:'▸';font-size:10px}#topb small{display:none}#topc li,#topb li{grid-template-columns:16px minmax(0,1fr) auto;gap:6px}#topc li span,#topb li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#topb li.empty{white-space:normal}}
+@media(max-width:350px){#botline span{display:none}}
