@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="application-version" content="1.4">
+<meta name="application-version" content="1.4.1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -152,7 +152,7 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 <div class="rule"><i>5</i><span>Now and then a chaos mode takes over for 18 seconds: shoot rocks, break bricks, hop lanes or slash mites.</span></div>
 <div class="rule"><i>6</i><span>Fly through buoys: <b>?</b> asks a question, <b>★</b> drops an extra, the prism repaints space. Scrape past a rock for a close-shave point.</span></div>
 <button class="big" id="go">Launch</button>
-<label class="small">Global Challenge 1.4 · <input type="checkbox" id="radioOn"> Ship computer reactions</label>
+<label class="small">Global Challenge 1.4.1 · <input type="checkbox" id="radioOn"> Ship computer reactions</label>
 <p class="small" id="tstats"></p>
 <p class="small">Global Challenge: everyone starts each run from the same conditions. After a run, pick a callsign and submit your score; only then is anything sent (that run's gameplay data, the callsign, your country, your device type and how the controls were used). The game itself works in airplane mode.</p>
 </div></div>
@@ -2484,18 +2484,21 @@ const BOARD=(()=>{
   return{country:where,device:!coarse?'computer':Math.min(screen.width,screen.height)<600?'phone':'tablet',orientation:w>h?'landscape':'upright',input:used[top]?top:'unknown',['screen']:Math.round(w)+'x'+Math.round(h)}}
  // How the controls were used in this run: counts and a few medians, no positions, no key names, no device details.
  let G=null;const med=(a,q)=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y);return Math.round(b[Math.min(b.length-1,Math.floor(b.length*q))])};
- const freshSig=()=>({t:0,u:0,hold:[],rep:0,blur:0,hid:0,away:0,move:0,ansT:0,ansU:0,ansM:0,fr:[],d0:Date.now(),p0:performance.now(),down:new Map(),mv:0,real:0,ran:0,span:0,min:0,spans:0,brk:0});
+ const freshSig=()=>({t:0,u:0,hold:[],rep:0,blur:0,hid:0,away:0,move:0,mn:0,mw:[],ms:0,mj:0,mx:0,my:0,mt:0,ml:0,ansT:0,ansU:0,ansM:0,fr:[],d0:Date.now(),p0:performance.now(),down:new Map(),mv:0,real:0,ran:0,span:0,min:0,spans:0,brk:0});
  const playing=()=>G&&(state==='play'||state==='ready'||state==='quiz');
  {const dn=(e,k)=>{if(!playing())return;if(e.repeat){G.rep++;return}e.isTrusted?G.t++:G.u++;if(!document.hasFocus())G.away++;G.down.set(k,performance.now())},
    up=k=>{if(!G||!G.down.has(k))return;if(G.hold.length<400)G.hold.push(performance.now()-G.down.get(k));G.down.delete(k)};
   addEventListener('pointerdown',e=>dn(e,'p'+e.pointerId),true);addEventListener('keydown',e=>dn(e,e.code),true);
   for(const n of['pointerup','pointercancel'])addEventListener(n,e=>up('p'+e.pointerId),true);addEventListener('keyup',e=>up(e.code),true);
-  addEventListener('pointermove',e=>{if(playing()&&e.pointerType==='mouse'){G.move++;G.mv=performance.now()}},true);
+  addEventListener('pointermove',e=>{if(playing()&&e.pointerType==='mouse'){G.move++;G.mv=performance.now();mouseStep(e)}},true);
   addEventListener('blur',()=>{if(playing())G.blur++});document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing())G.hid++});
   $('opts').addEventListener('click',e=>{if(!G||!e.target.closest('button'))return;e.isTrusted?G.ansT++:G.ansU++;if(performance.now()-G.mv<1500)G.ansM++},true);
   let f0=0;const fr=n=>{if(G&&state==='play'&&f0&&G.fr.length<600)G.fr.push(n-f0);if(G&&state==='play'&&f0&&n-f0<1000){G.real+=n-f0;G.ran+=Math.min(33,n-f0);if(!G.min||Wu<G.min)G.min=Wu;if(!G.span)G.span=Wu;else if(Math.abs(Wu-G.span)>G.span*.25){G.spans++;G.span=Wu}}f0=n;requestAnimationFrame(fr)};requestAnimationFrame(fr)}
+ // How evenly the mouse or trackpad moves: only differences between two moves are used, no position is kept.
+ function mouseStep(e){const t=e.timeStamp,dt=t-G.mt,x=e.clientX-G.mx,y=e.clientY-G.my,d=Math.hypot(x,y);if(d<1)return;G.mt=t;G.mx=e.clientX;G.my=e.clientY;if(state!=='play'||dt<=0||dt>120){G.ml=0;return}
+  G.mn++;if(!x||!y)G.ms++;if(d>120)G.mj++;const v=d/dt;if(G.ml&&G.mw.length<800)G.mw.push(100*Math.abs(v-G.ml)/(v+G.ml));G.ml=v}
  function signals(){if(!G)return null;const nat=f=>/\[native code\]/.test(Function.prototype.toString.call(f));
-  return{v:1,trusted:G.t,synthetic:G.u,holds:G.hold.length,hold_med:med(G.hold,.5),hold_q1:med(G.hold,.25),hold_q3:med(G.hold,.75),repeats:G.rep,blurs:G.blur,hidden:G.hid,unfocused:G.away,moves:G.move,
+  return{v:1,trusted:G.t,synthetic:G.u,holds:G.hold.length,hold_med:med(G.hold,.5),hold_q1:med(G.hold,.25),hold_q3:med(G.hold,.75),repeats:G.rep,blurs:G.blur,hidden:G.hid,unfocused:G.away,moves:G.move,mouse_steps:G.mn,mouse_rough:med(G.mw,.5),mouse_straight:G.mn?Math.round(100*G.ms/G.mn):null,mouse_jump:G.mn?Math.round(100*G.mj/G.mn):null,
    answers_trusted:G.ansT,answers_synthetic:G.ansU,answers_moved:G.ansM,frame_ms:med(G.fr,.5),pace:G.real>5000?Math.round(100*G.ran/G.real):null,span_min:G.min?Math.round(G.min*10)/10:null,spans:G.spans,breaks:G.brk,clock_drift:Math.round((Date.now()-G.d0)-(performance.now()-G.p0)),automation:navigator.webdriver===true,native_timers:nat(Date.now)&&nat(performance.now)&&nat(requestAnimationFrame)&&nat(setTimeout)}}
  {const b0=takeBreak;takeBreak=function(){if(G)G.brk++;return b0()}}
  {const s0=startRun;startRun=function(){G=freshSig();for(const k in used)used[k]=0;where=country();return s0.apply(null,arguments)}}
