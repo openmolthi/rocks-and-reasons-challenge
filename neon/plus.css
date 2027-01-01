@@ -326,3 +326,18 @@ body[data-practice="1"] #best{color:#ffd65e;letter-spacing:.08em;text-transform:
 #unsent #askbot button{width:100%;margin:8px 0 0}
 #bagain{display:block;width:100%;min-height:46px;margin:10px 0}
 #bagain[hidden]{display:none}
+
+/* 1.5: end screen, rival, bot link, short How to play */
+#ohead{margin:10px 0 12px;text-align:center}
+#obig{font:normal 76px/1 var(--title);color:var(--teal)}
+#ounit{margin-left:10px;font-size:18px;color:#d1d8fe}
+#orival{margin:8px 0 0;font-size:17px;line-height:1.35;color:#ffd65e;overflow-wrap:anywhere}
+#orival[hidden],#botline[hidden],#chase[hidden]{display:none}
+#omore{margin:12px 0 4px}#omore summary{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#botlink{margin-inline:auto;min-height:44px}
+#board #chase{display:block;margin:6px 10px 8px;font-size:14px;line-height:1.35;color:#ffd65e;text-align:left;text-transform:none;letter-spacing:0;overflow-wrap:anywhere}#board #chase[hidden]{display:none}
+#howpic{display:block;width:100%;height:auto;max-height:30dvh;object-fit:cover;border-radius:14px;margin:4px 0 14px}
+#howmore{margin-top:10px}#howmore summary{display:flex;align-items:center;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:#d1d8fe}
+#guide>.rule span{font-size:17px}
+@media(max-height:640px) and (orientation:landscape){#ohead{margin:4px 0 8px}#obig{font-size:48px}#omore,#share,#sharenote,#recap,#totitle{order:2}}
+#again,#send{transition:opacity .25s}#over.calm #again,#over.calm #send{opacity:.45}
