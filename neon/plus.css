@@ -324,3 +324,5 @@ body[data-practice="1"] #best{color:#ffd65e;letter-spacing:.08em;text-transform:
 #unsent #askbot:not([hidden]){display:block}
 #unsent #askbot[hidden]{display:none}
 #unsent #askbot button{width:100%;margin:8px 0 0}
+#bagain{display:block;width:100%;min-height:46px;margin:10px 0}
+#bagain[hidden]{display:none}

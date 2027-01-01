@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="application-version" content="1.4.2">
+<meta name="application-version" content="1.4.3">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -152,7 +152,7 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 <div class="rule"><i>5</i><span>Now and then a chaos mode takes over for 18 seconds: shoot rocks, break bricks, hop lanes or slash mites.</span></div>
 <div class="rule"><i>6</i><span>Fly through buoys: <b>?</b> asks a question, <b>★</b> drops an extra, the prism repaints space. Scrape past a rock for a close-shave point.</span></div>
 <button class="big" id="go">Launch</button>
-<label class="small">Global Challenge 1.4.2 · <input type="checkbox" id="radioOn"> Ship computer reactions</label>
+<label class="small">Global Challenge 1.4.3 · <input type="checkbox" id="radioOn"> Ship computer reactions</label>
 <p class="small" id="tstats"></p>
 <p class="small">Global Challenge: everyone starts each run from the same conditions. After a run, pick a callsign and submit your score; only then is anything sent (that run's gameplay data, the callsign, your country, your device type and how the controls were used). The game itself works in airplane mode.</p>
 </div></div>
@@ -2658,12 +2658,16 @@ const BOARD=(()=>{
  function renderC(d){const ol=$('blist'),mine=country(),list=d.countries||[];ol.replaceChildren();
   list.forEach((x,i)=>{const li=el('li',{class:'co'+(x.c===mine?' me':'')});const a=el('i'),b=el('span'),c=el('b'),e=el('em');a.textContent=i+1;b.textContent=(flag(x.c)+' '+cname(x.c)).trim();c.textContent=pts(x.s);e.textContent=x.r+(x.r===1?' run':' runs');li.append(a,b,c,e);ol.appendChild(li)});
   $('bnote').textContent=list.length?'Submitted runs add their points to the country they were flown in.':'No country has points yet. Be the first.'}
- async function fetchTop(){const res=await fetch(URL_+'?a=top',{redirect:'follow',credentials:'omit',referrerPolicy:'no-referrer'}),d=await res.json();if(!d.ok)throw 0;cache={at:Date.now(),data:d};return d}
- async function load(){if(!open){$('bnote').textContent='The leaderboard is not open yet.';$('blist').replaceChildren();return}
+ // A hung connection must not leave the board on "Loading" for good: give up after 10 s.
+ async function fetchTop(){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);
+  try{const res=await fetch(URL_+'?a=top',{redirect:'follow',credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal}),d=await res.json();if(!d.ok)throw 0;cache={at:Date.now(),data:d};return d}finally{clearTimeout(to)}}
+ const again=el('button',{class:'ghost',id:'bagain',type:'button',hidden:''},'Try again');$('bnote').insertAdjacentElement('afterend',again);let loadN=0;
+ again.addEventListener('click',()=>load());
+ async function load(){const n=++loadN,here=()=>n===loadN&&ov.classList.contains('on');again.hidden=true;if(!open){$('bnote').textContent='The leaderboard is not open yet.';$('blist').replaceChildren();return}
   if(cache&&Date.now()-cache.at<60000){render(cache.data);return}
-  $('bnote').textContent='Loading…';if(cache)render(cache.data);
-  try{const d=await fetchTop();if(ov.classList.contains('on'))render(d)}
-  catch(e){$('bnote').textContent=cache?'Could not refresh. Showing the last list.':'Could not load the leaderboard. Check your connection.'}}
+  if(cache)render(cache.data);$('bnote').textContent='Loading…';
+  try{let d;try{d=await fetchTop()}catch(e){if(!here())return;$('bnote').textContent='Still loading. Trying once more…';d=await fetchTop()}if(here())render(d)}
+  catch(e){if(!here())return;again.hidden=false;$('bnote').textContent=cache?'Could not refresh. Showing the last list.':'Could not load the leaderboard. Check your connection.'}}
  $('tabp').addEventListener('click',()=>pick('p'));$('tabc').addEventListener('click',()=>pick('c'));$('tabb').addEventListener('click',()=>pick('b'));
  function show_(from,t){opener=from||null;pick(t||'p');ov.classList.add('on');ov.scrollTop=0;load();setTimeout(()=>{if(ov.classList.contains('on'))$('bclose').focus({preventScroll:true})},60)}
  function shut(){ov.classList.remove('on');if(opener)opener.focus({preventScroll:true})}
