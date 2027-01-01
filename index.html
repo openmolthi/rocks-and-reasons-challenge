@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="application-version" content="1.4.1">
+<meta name="application-version" content="1.4.2">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -152,7 +152,7 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 <div class="rule"><i>5</i><span>Now and then a chaos mode takes over for 18 seconds: shoot rocks, break bricks, hop lanes or slash mites.</span></div>
 <div class="rule"><i>6</i><span>Fly through buoys: <b>?</b> asks a question, <b>★</b> drops an extra, the prism repaints space. Scrape past a rock for a close-shave point.</span></div>
 <button class="big" id="go">Launch</button>
-<label class="small">Global Challenge 1.4.1 · <input type="checkbox" id="radioOn"> Ship computer reactions</label>
+<label class="small">Global Challenge 1.4.2 · <input type="checkbox" id="radioOn"> Ship computer reactions</label>
 <p class="small" id="tstats"></p>
 <p class="small">Global Challenge: everyone starts each run from the same conditions. After a run, pick a callsign and submit your score; only then is anything sent (that run's gameplay data, the callsign, your country, your device type and how the controls were used). The game itself works in airplane mode.</p>
 </div></div>
@@ -2542,7 +2542,16 @@ const BOARD=(()=>{
   '<button class="link" id="board2" type="button">View leaderboard</button>');
  $('again').insertAdjacentElement('beforebegin',panel);
  const inp=$('nick2'),send=$('send'),note=$('sendnote'),botbox=$('botbox');
- botbox.addEventListener('change',()=>{const run=LOG.last;if(run){run.bot=botbox.checked;const s=saved();if(s&&s.id===run.id){s.bot=run.bot;LS.set('unsent',s)}}});
+ const markBot=(run,on)=>{run.bot=on;const s=saved();if(s&&s.id===run.id){s.bot=on;LS.set('unsent',s)}};
+ botbox.addEventListener('change',()=>{const run=LOG.last;if(run){botSure.delete(run.id);markBot(run,botbox.checked)}askbot.hidden=true});
+ // A ticked bot box is asked about once per run before anything is sent: people tick it by mistake.
+ const botSure=new Set(),askbot=el('div',{id:'askbot',hidden:'',role:'group',tabindex:'-1','aria-labelledby':'askq'},'<p id="askq">Are you sure a bot flew this?</p><button class="ghost" id="askme" type="button">No, I flew it</button><button class="ghost" id="askyes" type="button">Yes, a bot flew it</button>');
+ let askGo=null;
+ function askFirst(run,after,go){if(!run.bot||botSure.has(run.id))return false;
+  askGo=human=>{askbot.hidden=true;askGo=null;if(human){markBot(run,false);if(LOG.last&&LOG.last.id===run.id)botbox.checked=LOG.last.bot=false}else botSure.add(run.id);go()};
+  after.insertAdjacentElement('afterend',askbot);askbot.hidden=false;askbot.focus({preventScroll:true});askbot.scrollIntoView({block:'nearest'});return true}
+ askbot.addEventListener('keydown',e=>e.stopPropagation());
+ askbot.addEventListener('click',e=>{if(askGo&&e.target.id==='askme')askGo(true);else if(askGo&&e.target.id==='askyes')askGo(false)});
  botbox.addEventListener('keydown',e=>e.stopPropagation());
  const done={};   // run id -> server answer, for this page visit
  let busy=false,cardBlob=null,cardUrl='';
@@ -2597,6 +2606,7 @@ const BOARD=(()=>{
   const beep=()=>{try{tone(1320,.05,'square',.025);tone(1760,.04,'square',.018,0,.09)}catch(e){}};beep();beepT=setInterval(beep,900)}
  async function submit(){const run=LOG.last;if(busy||!open||!run||done[run.id]||run.c.final_score<1)return;
   syncName();const why=nickProblem(pilot);if(why){note.textContent=why;inp.focus();return}
+  if(askFirst(run,send,submit))return;
   busy=true;paint();jokeN=(run.id.charCodeAt(0)+run.id.charCodeAt(5))%JOKES.length;uplink(true,run.c.final_score);
   const r=await post(run);let err=r?'':'Could not reach the leaderboard. Check your connection and try again. Your best unsent run is kept on this device.';
   busy=false;uplink(false);
@@ -2610,7 +2620,7 @@ const BOARD=(()=>{
   const name='rocks-and-reasons-receipt-'+$('rcode').textContent+'.png';
   try{const f=new File([cardBlob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});n.textContent='Choose "Save Image" to keep it on this device.';return}}catch(e){if(e&&e.name==='AbortError'){n.textContent='';return}}
   const a=el('a',{href:cardUrl,download:name});document.body.appendChild(a);a.click();a.remove();n.textContent='Saved to your downloads. You can also press and hold the picture.'});
- {const g0=gameOver;gameOver=function(){const r=g0.apply(null,arguments);busy=false;const run=LOG.last;if(run&&!run.c.device){Object.assign(run.c,context());run.sig=signals();run.prog=cur?{p:cur,k:seal.k,x:rec}:seal?{p:seal.p,k:seal.k,late:true}:null;run.bot=false;keep(run)}$('botbox').checked=false;paint();paintSaved();return r}}
+ {const g0=gameOver;gameOver=function(){const r=g0.apply(null,arguments);busy=false;const run=LOG.last;if(run&&!run.c.device){Object.assign(run.c,context());run.sig=signals();run.prog=cur?{p:cur,k:seal.k,x:rec}:seal?{p:seal.p,k:seal.k,late:true}:null;run.bot=false;keep(run)}$('botbox').checked=false;askbot.hidden=true;paint();paintSaved();return r}}
 
  // ---- reminder: the best run that was never submitted stays on this device (30 days, this version only)
  function saved(){const x=LS.get('unsent',null);if(!x||!x.id||!x.c||!Array.isArray(x.e)||x.c.game_version!==LOG.version||Date.now()-x.t>MONTH)return null;return x}
@@ -2626,6 +2636,7 @@ const BOARD=(()=>{
   $('untext').textContent='Your best unsent run: '+s.c.final_score+' points. Put it on the leaderboard?';$('unsend').hidden=$('undrop').hidden=false;$('unsend').disabled=false;$('unsend').textContent='Submit your '+s.c.final_score;$('unnote').textContent=NOTE}
  async function sendSaved(){const run=saved();if(!run||busy||sending)return;const f=$(state==='over'?'nick2':'pname');setPilot(f.value);
   const why=nickProblem(pilot);if(why){$('unnote').textContent=why;f.focus();return}
+  if(askFirst(run,$('unnote'),sendSaved))return;
   sending=busy=true;paint();$('unsend').disabled=true;$('unsend').textContent='Transmitting…';const r=await post(run);sending=busy=false;
   if(r&&r.ok){done[run.id]=r;if(r.top)cache={at:Date.now(),data:r};dropSaved(run);
    try{const list=LS.get('claims',[]);if(!list.some(x=>x.code===r.receipt)){list.push({code:r.receipt,nick:r.nickname,score:r.score,date:String(r.at).slice(0,10)});LS.set('claims',list.slice(-20))}}catch(e){}

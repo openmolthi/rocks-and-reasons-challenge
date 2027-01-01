@@ -1,7 +1,7 @@
 {
-  "name": "Rocks & Reasons — Global Challenge 1.4.1",
+  "name": "Rocks & Reasons — Global Challenge 1.4.2",
   "short_name": "R&R Challenge",
-  "description": "Global Challenge 1.4.1 · one-button arcade flight with trivia second chances and a global leaderboard. Only a submitted run sends anything: its gameplay data, your callsign, country, device type and how the controls were used.",
+  "description": "Global Challenge 1.4.2 · one-button arcade flight with trivia second chances and a global leaderboard. Only a submitted run sends anything: its gameplay data, your callsign, country, device type and how the controls were used.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -316,3 +316,11 @@ body[data-practice="1"] #best{color:#ffd65e;letter-spacing:.08em;text-transform:
 
 /* 1.4: pilot code */
 #pcode{margin:8px 0;display:grid;gap:6px}#pcode[hidden],#mycode[hidden]{display:none}#pcodein{width:100%;box-sizing:border-box;min-height:44px;border-radius:10px;border:1px solid #565f99;background:#0b1031;color:#f4f7ff;font:600 13px/1 var(--mono);text-align:center;padding:0 6px}#mycode summary{cursor:pointer;min-height:32px;padding:8px 0}#mycodev{font:700 13px/1.4 var(--mono);color:#61ffce;user-select:all;word-break:break-all}
+/* "Are you sure a bot flew this?" before a ticked run is sent */
+#askbot{margin:10px 0;padding:12px;border:1px solid #ffd65e;border-radius:12px;background:#0b0f2ae6;text-align:center;outline:none}
+#askbot[hidden]{display:none}
+#askbot p{margin:0 0 10px;font-size:16px;color:#f4f7ff}
+#askbot button{display:block;width:100%;min-height:46px;margin:8px 0 0}
+#unsent #askbot:not([hidden]){display:block}
+#unsent #askbot[hidden]{display:none}
+#unsent #askbot button{width:100%;margin:8px 0 0}
